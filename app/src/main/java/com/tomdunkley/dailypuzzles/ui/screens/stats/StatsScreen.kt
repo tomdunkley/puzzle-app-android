@@ -45,6 +45,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.tomdunkley.dailypuzzles.data.network.dto.NumbersResultStatDto
 import com.tomdunkley.dailypuzzles.data.network.dto.RoutesResultStatDto
 import com.tomdunkley.dailypuzzles.data.network.dto.UserStatsDto
+import com.tomdunkley.dailypuzzles.ui.components.AvatarIcon
 import com.tomdunkley.dailypuzzles.ui.components.NumbersSolidColor
 import com.tomdunkley.dailypuzzles.ui.components.RootsSolidColor
 import com.tomdunkley.dailypuzzles.ui.components.SectionTopBar
@@ -56,10 +57,11 @@ import java.time.LocalDate
 fun StatsScreen(
     onBack: () -> Unit,
     onViewScore: (puzzleId: String, userId: String) -> Unit,
+    userId: String? = null,
     viewModel: StatsViewModel = viewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsState()
-    LaunchedEffect(Unit) { viewModel.load() }
+    LaunchedEffect(userId) { viewModel.load(userId) }
 
     Scaffold(
         topBar = { SectionTopBar(title = "Stats", onBack = onBack) },
@@ -101,6 +103,20 @@ private fun StatsContent(
             .padding(horizontal = 24.dp, vertical = 20.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            AvatarIcon(
+                stats.avatarId,
+                stats.avatarColorId,
+                avatarIconColor = stats.avatarIconColor,
+                size = 56.dp,
+            )
+            Text(stats.displayName, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+        }
+
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             OverviewTile("${stats.trophiesUnlocked} / ${stats.trophiesTotal}", "Trophies", Modifier.weight(1f))
             OverviewTile(

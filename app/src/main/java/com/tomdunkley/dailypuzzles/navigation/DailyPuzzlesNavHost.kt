@@ -373,11 +373,15 @@ fun DailyPuzzlesNavHost(mainViewModel: MainViewModel = viewModel()) {
                 AchievementsScreen(
                     isSignedIn = authState is AuthState.SignedIn,
                     onSignInClick = { navController.navigate(Routes.SETTINGS) },
-                    onStatsClick = { navController.navigate(Routes.STATS) },
+                    onStatsClick = { navController.navigate(Routes.stats()) },
                 )
             }
-            composable(Routes.STATS) {
+            composable(
+                Routes.STATS,
+                arguments = listOf(navArgument("userId") { type = NavType.StringType; defaultValue = "" }),
+            ) { backStackEntry ->
                 StatsScreen(
+                    userId = backStackEntry.arguments?.getString("userId")?.takeIf { it.isNotEmpty() },
                     onBack = { navController.popBackStack() },
                     onViewScore = { puzzleId, userId ->
                         navController.navigate(Routes.scoreDetail(puzzleId, userId))
@@ -449,6 +453,7 @@ fun DailyPuzzlesNavHost(mainViewModel: MainViewModel = viewModel()) {
                         navController.navigate(Routes.scoreDetail(puzzleId, userId))
                     },
                     onChallenge = { userId -> navController.navigate(Routes.challenge(userId)) },
+                    onViewStats = { userId -> navController.navigate(Routes.stats(userId)) },
                 )
             }
             composable(

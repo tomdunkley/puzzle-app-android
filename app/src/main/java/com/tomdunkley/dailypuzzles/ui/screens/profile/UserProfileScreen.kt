@@ -16,7 +16,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Calculate
-import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material.icons.filled.GridOn
 import androidx.compose.material.icons.filled.Route
 import androidx.compose.material3.AlertDialog
@@ -57,6 +56,7 @@ fun UserProfileScreen(
     onBack: () -> Unit,
     onViewScore: (puzzleId: String, userId: String) -> Unit = { _, _ -> },
     onChallenge: ((userId: String) -> Unit)? = null,
+    onViewStats: (userId: String) -> Unit = {},
     viewModel: UserProfileViewModel = viewModel(),
 ) {
     LaunchedEffect(userId) { viewModel.load(userId) }
@@ -89,6 +89,7 @@ fun UserProfileScreen(
                     onRemoveFriend = viewModel::removeFriend,
                     onViewScore = onViewScore,
                     onChallenge = onChallenge?.let { { it(userId) } },
+                    onViewStats = { onViewStats(userId) },
                 )
             }
         }
@@ -103,6 +104,7 @@ private fun ProfileContent(
     onRemoveFriend: () -> Unit,
     onViewScore: (puzzleId: String, userId: String) -> Unit,
     onChallenge: (() -> Unit)? = null,
+    onViewStats: () -> Unit,
 ) {
     var showUnfriendDialog by remember { mutableStateOf(false) }
 
@@ -175,14 +177,12 @@ private fun ProfileContent(
 
         HorizontalDivider()
 
-        Text("TROPHIES", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            Icon(Icons.Filled.EmojiEvents, contentDescription = null, modifier = Modifier.size(22.dp))
-            Text(
-                "${profile.trophyCount} / ${profile.totalTrophies}",
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold,
-            )
+        OutlinedButton(
+            modifier = Modifier.fillMaxWidth(),
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.onSurface),
+            onClick = onViewStats,
+        ) {
+            Text("VIEW STATS")
         }
 
         HorizontalDivider()

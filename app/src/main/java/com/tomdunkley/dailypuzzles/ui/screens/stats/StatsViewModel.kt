@@ -21,11 +21,15 @@ class StatsViewModel : ViewModel() {
     private val _uiState = MutableStateFlow<StatsUiState>(StatsUiState.Loading)
     val uiState: StateFlow<StatsUiState> = _uiState.asStateFlow()
 
-    fun load() {
+    /** [userId] null means the signed-in user's own stats. */
+    fun load(userId: String?) {
         if (_uiState.value is StatsUiState.Loaded) return
         viewModelScope.launch {
             _uiState.value = StatsUiState.Loading
-            runCatching { ApiClient.authenticatedService.getMyStats() }
+            runCatching {
+                val service = ApiClient.authenticatedService
+                if (userId == null) service.getMyStats() else service.getUserStats(userId)
+            }
                 .onSuccess { _uiState.value = StatsUiState.Loaded(it) }
                 .onFailure { _uiState.value = StatsUiState.Error(it.toUserMessage("Couldn't load your stats")) }
         }

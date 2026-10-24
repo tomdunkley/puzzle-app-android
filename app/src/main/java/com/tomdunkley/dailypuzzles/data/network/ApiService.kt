@@ -153,6 +153,9 @@ interface ApiService {
     @GET("v1/users/me/stats")
     suspend fun getMyStats(): UserStatsDto
 
+    @GET("v1/users/{userId}/stats")
+    suspend fun getUserStats(@Path("userId") userId: String): UserStatsDto
+
     @POST("v1/users/me/achievements/claim")
     suspend fun claimAchievement(@Body body: ClaimAchievementRequest): ClaimAchievementResponse
 

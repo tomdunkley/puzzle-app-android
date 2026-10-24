@@ -6,6 +6,10 @@ import kotlinx.serialization.Serializable
 @Serializable
 data class UserStatsDto(
     @SerialName("user_id") val userId: String,
+    @SerialName("display_name") val displayName: String = "",
+    @SerialName("avatar_id") val avatarId: String? = null,
+    @SerialName("avatar_color_id") val avatarColorId: String? = null,
+    @SerialName("avatar_icon_color") val avatarIconColor: String? = null,
     @SerialName("trophies_unlocked") val trophiesUnlocked: Int,
     @SerialName("trophies_total") val trophiesTotal: Int,
     @SerialName("challenge_wins") val challengeWins: Int,

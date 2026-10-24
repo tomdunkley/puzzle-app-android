@@ -14,7 +14,7 @@ object Routes {
     const val LEADERBOARD = "leaderboard"
     const val SETTINGS = "settings"
     const val ACHIEVEMENTS = "achievements"
-    const val STATS = "stats"
+    const val STATS = "stats?userId={userId}"
     const val ACCOUNT_SETTINGS = "account_settings"
     const val BOGGLE = "boggle"
     const val BOGGLE_UNLIMITED = "boggle_unlimited"
@@ -43,6 +43,7 @@ object Routes {
         if (gameHint.isEmpty()) "score_detail/$puzzleId/$userId"
         else "score_detail/$puzzleId/$userId?gameHint=$gameHint"
     fun userProfile(userId: String) = "user_profile/$userId"
+    fun stats(userId: String? = null) = if (userId == null) "stats" else "stats?userId=$userId"
     fun challenge(friendId: String) = "challenge/$friendId"
     fun challengeStart(game: String) = "challenge_start/$game"
     fun challengeResult(challengeId: String, myUserId: String, game: String) =
