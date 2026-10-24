@@ -30,12 +30,18 @@ object UnlimitedHighScoreStore {
             }
         }
 
-    fun updateBoggleScore(score: Int, seed: String, words: List<String>) {
+    /** Empty for high scores saved before the board itself was stored. */
+    val boggleHighScoreBoard: List<String>
+        get() = prefs.getString("boggle_high_score_board", "")
+            ?.split(",")?.filter { it.isNotEmpty() } ?: emptyList()
+
+    fun updateBoggleScore(score: Int, seed: String, words: List<String>, board: List<String>) {
         if (boggleHighScore == -1 || score > boggleHighScore) {
             prefs.edit()
                 .putInt("boggle_high_score", score)
                 .putString("boggle_high_score_seed", seed)
                 .putString("boggle_high_score_words", words.joinToString(","))
+                .putString("boggle_high_score_board", board.joinToString(","))
                 .apply()
         }
     }

@@ -14,6 +14,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material3.IconButton
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
@@ -49,6 +50,7 @@ import com.tomdunkley.dailypuzzles.ui.components.iconFor
 fun AchievementsScreen(
     isSignedIn: Boolean,
     onSignInClick: () -> Unit,
+    onStatsClick: () -> Unit,
     viewModel: AchievementsViewModel = viewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsState()
@@ -59,23 +61,15 @@ fun AchievementsScreen(
         onDispose { TrophySeenStore.markAllSeen() }
     }
 
-    val loaded = uiState as? AchievementsUiState.Loaded
-    val countText = loaded?.let { s ->
-        val unlocked = s.achievements.count { it.unlocked }
-        "$unlocked / ${s.achievements.size}"
-    }
-
     Scaffold(
         topBar = {
             SectionTopBar(
                 title = "Trophies",
                 actions = {
-                    if (countText != null) {
-                        Text(
-                            text = countText,
-                            style = MaterialTheme.typography.titleMedium,
-                            modifier = Modifier.padding(end = 8.dp),
-                        )
+                    if (isSignedIn) {
+                        IconButton(onClick = onStatsClick) {
+                            Icon(painterResource(R.drawable.ic_social_leaderboard), contentDescription = "Your stats")
+                        }
                     }
                 },
             )

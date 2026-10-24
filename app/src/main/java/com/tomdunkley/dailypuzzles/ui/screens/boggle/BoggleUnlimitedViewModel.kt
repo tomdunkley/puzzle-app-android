@@ -4,6 +4,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.tomdunkley.dailypuzzles.audio.SoundFeedback
 import com.tomdunkley.dailypuzzles.data.auth.AuthRepository
+import com.tomdunkley.dailypuzzles.data.auth.AuthState
+import com.tomdunkley.dailypuzzles.data.network.ApiClient
+import com.tomdunkley.dailypuzzles.data.network.dto.UserProfileDto
 import com.tomdunkley.dailypuzzles.data.boggle.BoggleDictionary
 import com.tomdunkley.dailypuzzles.data.boggle.BoggleSolver
 import com.tomdunkley.dailypuzzles.data.network.dto.ChallengePlayRequestDto
@@ -63,6 +66,20 @@ class BoggleUnlimitedViewModel : ViewModel() {
     }
 
     fun resetAllWords() { _allWordsState.value = AllWordsState.Idle }
+
+    /** The signed-in user's profile, for marking their found words with their avatar. */
+    private val _myProfile = MutableStateFlow<UserProfileDto?>(null)
+    val myProfile: StateFlow<UserProfileDto?> = _myProfile.asStateFlow()
+
+    init {
+        val auth = AuthRepository.state.value
+        if (auth is AuthState.SignedIn || auth is AuthState.SignedInUnverified) {
+            viewModelScope.launch {
+                runCatching { ApiClient.authenticatedService.getMyProfile() }
+                    .onSuccess { _myProfile.value = it }
+            }
+        }
+    }
 
     private var currentBoard = emptyList<String>()
     private var timerJob: Job? = null
@@ -239,7 +256,7 @@ class BoggleUnlimitedViewModel : ViewModel() {
             }
         } else {
             val prevHighScore = UnlimitedHighScoreStore.boggleHighScore
-            UnlimitedHighScoreStore.updateBoggleScore(score, _seed.value, state.foundWords)
+            UnlimitedHighScoreStore.updateBoggleScore(score, _seed.value, state.foundWords, currentBoard)
             _isNewBestScore.value = prevHighScore == -1 || score > prevHighScore
             _uiState.value = BoggleUiState.Results(
                 score = score,
@@ -257,9 +274,10 @@ class BoggleUnlimitedViewModel : ViewModel() {
     val practiceHighScoreSeed: String get() = UnlimitedHighScoreStore.boggleHighScoreSeed
 
     fun highScoreBoard(): List<String> {
+        UnlimitedHighScoreStore.boggleHighScoreBoard.takeIf { it.isNotEmpty() }?.let { return it }
         val seed = UnlimitedHighScoreStore.boggleHighScoreSeed
         return if (seed.isNotEmpty()) {
-            UnlimitedPuzzleGenerator.generateBoggleBoard(UnlimitedPuzzleGenerator.seedCodeToLong(seed))
+            UnlimitedPuzzleGenerator.generateLegacyBoggleBoard(UnlimitedPuzzleGenerator.seedCodeToLong(seed))
         } else emptyList()
     }
 

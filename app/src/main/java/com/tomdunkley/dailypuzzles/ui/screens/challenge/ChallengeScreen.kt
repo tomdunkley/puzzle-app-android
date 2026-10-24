@@ -52,6 +52,7 @@ fun ChallengeScreen(
     onBack: () -> Unit,
     onStartGame: (game: String, challengeId: String) -> Unit,
     onViewResult: (challengeId: String, userId: String) -> Unit,
+    onViewChallenge: (challengeId: String, myUserId: String, game: String) -> Unit,
     viewModel: ChallengeViewModel = viewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsState()
@@ -127,7 +128,7 @@ fun ChallengeScreen(
                             }
                         },
                         onViewMyResult = { id -> onViewResult(id, state.myUserId) },
-                        onViewTheirResult = { id -> onViewResult(id, friendId) },
+                        onViewChallenge = { id -> onViewChallenge(id, state.myUserId, game.game) },
                     )
                 }
                 Spacer(Modifier.height(24.dp))
@@ -146,7 +147,7 @@ private fun GameChallengeSection(
     onChallenge: () -> Unit,
     onPlay: () -> Unit,
     onViewMyResult: (challengeId: String) -> Unit,
-    onViewTheirResult: (challengeId: String) -> Unit,
+    onViewChallenge: (challengeId: String) -> Unit,
 ) {
     val gameName = when (game.game) {
         "boggle" -> "Words"
@@ -296,11 +297,8 @@ private fun GameChallengeSection(
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
                     OutlinedButton(
-                        onClick = { onViewMyResult(game.lastChallengeId) },
-                    ) { Text("YOUR RESULT") }
-                    OutlinedButton(
-                        onClick = { onViewTheirResult(game.lastChallengeId) },
-                    ) { Text("THEIR RESULT") }
+                        onClick = { onViewChallenge(game.lastChallengeId) },
+                    ) { Text("VIEW") }
                 }
             }
         }

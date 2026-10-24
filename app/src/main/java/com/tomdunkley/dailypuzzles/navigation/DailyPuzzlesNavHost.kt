@@ -54,8 +54,10 @@ import com.tomdunkley.dailypuzzles.ui.screens.numbers.NumbersUnlimitedScreen
 import com.tomdunkley.dailypuzzles.ui.screens.roots.RoutesChallengeScreen
 import com.tomdunkley.dailypuzzles.ui.screens.roots.RootsScreen
 import com.tomdunkley.dailypuzzles.ui.screens.roots.RootsUnlimitedScreen
+import com.tomdunkley.dailypuzzles.ui.screens.scoredetail.ChallengeResultScreen
 import com.tomdunkley.dailypuzzles.ui.screens.scoredetail.ScoreDetailScreen
 import com.tomdunkley.dailypuzzles.ui.screens.achievements.AchievementsScreen
+import com.tomdunkley.dailypuzzles.ui.screens.stats.StatsScreen
 import com.tomdunkley.dailypuzzles.ui.screens.profile.UserProfileScreen
 import com.tomdunkley.dailypuzzles.ui.screens.settings.AccountSettingsScreen
 import com.tomdunkley.dailypuzzles.ui.screens.settings.AvatarPickerScreen
@@ -233,6 +235,9 @@ fun DailyPuzzlesNavHost(mainViewModel: MainViewModel = viewModel()) {
                     onViewScore = { challengeId, userId, game ->
                         navController.navigate(Routes.scoreDetail(challengeId, userId, game))
                     },
+                    onViewChallenge = { challengeId, myUserId, game ->
+                        navController.navigate(Routes.challengeResult(challengeId, myUserId, game))
+                    },
                     onStartGame = { game -> navController.navigate(Routes.challengeStart(game)) },
                 )
             }
@@ -368,6 +373,15 @@ fun DailyPuzzlesNavHost(mainViewModel: MainViewModel = viewModel()) {
                 AchievementsScreen(
                     isSignedIn = authState is AuthState.SignedIn,
                     onSignInClick = { navController.navigate(Routes.SETTINGS) },
+                    onStatsClick = { navController.navigate(Routes.STATS) },
+                )
+            }
+            composable(Routes.STATS) {
+                StatsScreen(
+                    onBack = { navController.popBackStack() },
+                    onViewScore = { puzzleId, userId ->
+                        navController.navigate(Routes.scoreDetail(puzzleId, userId))
+                    },
                 )
             }
             composable(Routes.SETTINGS) {
@@ -450,6 +464,32 @@ fun DailyPuzzlesNavHost(mainViewModel: MainViewModel = viewModel()) {
                     onViewResult = { challengeId, userId ->
                         navController.navigate(Routes.scoreDetail(challengeId, userId))
                     },
+                    onViewChallenge = { challengeId, myUserId, game ->
+                        navController.navigate(Routes.challengeResult(challengeId, myUserId, game))
+                    },
+                )
+            }
+            composable(
+                Routes.CHALLENGE_RESULT,
+                arguments = listOf(
+                    navArgument("challengeId") { type = NavType.StringType },
+                    navArgument("myUserId") { type = NavType.StringType },
+                    navArgument("game") { type = NavType.StringType; defaultValue = "" },
+                ),
+            ) { backStackEntry ->
+                ChallengeResultScreen(
+                    challengeId = backStackEntry.arguments?.getString("challengeId").orEmpty(),
+                    myUserId = backStackEntry.arguments?.getString("myUserId").orEmpty(),
+                    game = backStackEntry.arguments?.getString("game").orEmpty(),
+                    isSignedIn = authState is AuthState.SignedIn,
+                    onBack = { navController.popBackStack() },
+                    onSignInClick = {
+                        navController.navigate(Routes.SETTINGS) {
+                            popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+                            launchSingleTop = true
+                        }
+                    },
+                    onViewProfile = { userId -> navController.navigate(Routes.userProfile(userId)) },
                 )
             }
             composable(
@@ -543,6 +583,9 @@ fun DailyPuzzlesNavHost(mainViewModel: MainViewModel = viewModel()) {
                     onBack = { navController.popBackStack() },
                     onViewMyResult = { challengeId, userId, game ->
                         navController.navigate(Routes.scoreDetail(challengeId, userId, game))
+                    },
+                    onViewChallenge = { challengeId, myUserId, game ->
+                        navController.navigate(Routes.challengeResult(challengeId, myUserId, game))
                     },
                 )
             }

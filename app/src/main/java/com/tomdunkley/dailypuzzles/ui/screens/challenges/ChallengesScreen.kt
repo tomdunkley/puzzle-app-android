@@ -91,6 +91,7 @@ fun ChallengesScreen(
     onBack: () -> Unit,
     onGoToChallenge: (friendId: String) -> Unit,
     onViewScore: (challengeId: String, userId: String, game: String) -> Unit = { _, _, _ -> },
+    onViewChallenge: (challengeId: String, myUserId: String, game: String) -> Unit = { _, _, _ -> },
     onStartGame: (game: String) -> Unit = {},
     viewModel: ChallengesViewModel = viewModel(),
 ) {
@@ -124,6 +125,11 @@ fun ChallengesScreen(
     val wrappedOnViewScore: (String, String, String) -> Unit = { challengeId, userId, game ->
         CompletedChallengesStore.markSeen(challengeId)
         onViewScore(challengeId, userId, game)
+    }
+    val myUserIdForView = (uiState as? ChallengesUiState.Loaded)?.myUserId.orEmpty()
+    val wrappedOnViewChallenge: (String, String) -> Unit = { challengeId, game ->
+        CompletedChallengesStore.markSeen(challengeId)
+        onViewChallenge(challengeId, myUserIdForView, game)
     }
 
     val inProgressId = remember { InProgressChallengeStore.getInProgressChallengeId() }
@@ -219,6 +225,7 @@ fun ChallengesScreen(
                                                 }
                                             },
                                             onViewScore = wrappedOnViewScore,
+                                            onViewChallenge = wrappedOnViewChallenge,
                                         )
                                     }
                                 }
@@ -248,6 +255,7 @@ fun ChallengesScreen(
                                             onToggle = { expandedCards[cardKey] = expandedCards[cardKey] != true },
                                             onAction = { onGoToChallenge(fcd.friend.userId) },
                                             onViewScore = wrappedOnViewScore,
+                                            onViewChallenge = wrappedOnViewChallenge,
                                         )
                                     }
                                 }
@@ -290,6 +298,7 @@ fun ChallengesScreen(
                                             onToggle = { expandedCards[cardKey] = expandedCards[cardKey] != true },
                                             onAction = { viewModel.createRematch(fcd.friend, game.game) },
                                             onViewScore = wrappedOnViewScore,
+                                            onViewChallenge = wrappedOnViewChallenge,
                                         )
                                     }
                                 }
@@ -329,8 +338,7 @@ fun ChallengesScreen(
                 myAvatarId = loadedState.myAvatarId,
                 myAvatarColorId = loadedState.myAvatarColorId,
                 myAvatarIconColor = loadedState.myAvatarIconColor,
-                onViewMyResult = { wrappedOnViewScore(game.lastChallengeId!!, loadedState.myUserId, game.game) },
-                onViewTheirResult = { wrappedOnViewScore(game.lastChallengeId!!, fcd.friend.userId, game.game) },
+                onViewResults = { wrappedOnViewChallenge(game.lastChallengeId!!, game.game) },
                 onContinue = { resultQueueIndex++ },
             )
         }
@@ -380,9 +388,7 @@ private fun CollapsibleSectionHeader(text: String, expanded: Boolean, onToggle: 
 @Composable
 private fun ColumnScope.PreviousChallengeContent(
     game: ChallengeSummaryGameDto,
-    myUserId: String,
-    friendUserId: String,
-    onViewScore: (challengeId: String, userId: String, gameId: String) -> Unit,
+    onViewChallenge: (challengeId: String, gameId: String) -> Unit,
 ) {
     val lastResult = game.lastResult
     val outcomeText = when (lastResult?.outcome) {
@@ -422,8 +428,7 @@ private fun ColumnScope.PreviousChallengeContent(
             horizontalAlignment = Alignment.End,
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-            OutlinedButton(onClick = { onViewScore(game.lastChallengeId!!, myUserId, game.game) }) { Text("YOUR RESULT") }
-            OutlinedButton(onClick = { onViewScore(game.lastChallengeId!!, friendUserId, game.game) }) { Text("THEIR RESULT") }
+            OutlinedButton(onClick = { onViewChallenge(game.lastChallengeId!!, game.game) }) { Text("VIEW") }
         }
     }
 }
@@ -442,6 +447,7 @@ private fun FriendGameCard(
     onToggle: () -> Unit,
     onAction: () -> Unit,
     onViewScore: (challengeId: String, userId: String, gameId: String) -> Unit,
+    onViewChallenge: (challengeId: String, gameId: String) -> Unit,
     actionLabel: String? = null,
 ) {
     val color = gameColor(game.game)
@@ -542,7 +548,7 @@ private fun FriendGameCard(
                 // Previous challenge below a divider
                 if (game.lastChallengeId != null) {
                     HorizontalDivider(color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f))
-                    PreviousChallengeContent(game, myUserId, friend.userId, onViewScore)
+                    PreviousChallengeContent(game, onViewChallenge)
                 }
             }
             "open" -> {
@@ -577,7 +583,7 @@ private fun FriendGameCard(
                 ) { Text(actionLabel ?: if (hasData) "RESPOND TO CHALLENGE" else "PLAY") }
                 if (game.lastChallengeId != null) {
                     HorizontalDivider(color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f))
-                    PreviousChallengeContent(game, myUserId, friend.userId, onViewScore)
+                    PreviousChallengeContent(game, onViewChallenge)
                 }
             }
             else -> {
@@ -622,8 +628,7 @@ private fun FriendGameCard(
                         verticalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
                         if (game.lastChallengeId != null) {
-                            OutlinedButton(onClick = { onViewScore(game.lastChallengeId, myUserId, game.game) }) { Text("YOUR RESULT") }
-                            OutlinedButton(onClick = { onViewScore(game.lastChallengeId, friend.userId, game.game) }) { Text("THEIR RESULT") }
+                            OutlinedButton(onClick = { onViewChallenge(game.lastChallengeId, game.game) }) { Text("VIEW") }
                         }
                     }
                 }
@@ -651,8 +656,7 @@ private fun ResultQueueScreen(
     myAvatarId: String?,
     myAvatarColorId: String?,
     myAvatarIconColor: String?,
-    onViewMyResult: () -> Unit,
-    onViewTheirResult: () -> Unit,
+    onViewResults: () -> Unit,
     onContinue: () -> Unit,
 ) {
     val lastResult = game.lastResult
@@ -703,16 +707,10 @@ private fun ResultQueueScreen(
             Spacer(Modifier.height(24.dp))
             if (game.lastChallengeId != null) {
                 OutlinedButton(
-                    onClick = onViewMyResult,
+                    onClick = onViewResults,
                     modifier = Modifier.fillMaxWidth(),
                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.onSurface),
-                ) { Text("VIEW YOUR BOARD") }
-                Spacer(Modifier.height(8.dp))
-                OutlinedButton(
-                    onClick = onViewTheirResult,
-                    modifier = Modifier.fillMaxWidth(),
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.onSurface),
-                ) { Text("VIEW THEIR BOARD") }
+                ) { Text("VIEW RESULTS") }
                 Spacer(Modifier.height(8.dp))
             }
             Button(

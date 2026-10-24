@@ -71,6 +71,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.tomdunkley.dailypuzzles.data.network.dto.UserProfileDto
 import com.tomdunkley.dailypuzzles.ui.components.AvatarIcon
 import com.tomdunkley.dailypuzzles.ui.components.BestScorePill
 import com.tomdunkley.dailypuzzles.ui.components.BoggleBoardView
@@ -96,6 +97,7 @@ fun BoggleUnlimitedScreen(
     val boardForResults by viewModel.boardForResults.collectAsState()
     val isNewBestScore by viewModel.isNewBestScore.collectAsState()
     val allWordsState by viewModel.allWordsState.collectAsState()
+    val myProfile by viewModel.myProfile.collectAsState()
     val lifecycleOwner = LocalLifecycleOwner.current
 
     var showBoardFullScreen by remember { mutableStateOf(false) }
@@ -163,6 +165,7 @@ fun BoggleUnlimitedScreen(
                     words = remember(showHighScoreDetail) { viewModel.highScoreWords() },
                     allWordsState = allWordsState,
                     onLoadAllWords = viewModel::computeAllWords,
+                    myProfile = myProfile,
                 )
                 showBoardFullScreen -> {
                     val resultsState = uiState as? BoggleUiState.Results
@@ -172,6 +175,7 @@ fun BoggleUnlimitedScreen(
                         validWords = resultsState?.validWords ?: emptyList(),
                         allWordsState = allWordsState,
                         onLoadAllWords = viewModel::computeAllWords,
+                        myProfile = myProfile,
                     )
                 }
                 showIntro -> UnlimitedIntroContent(
@@ -211,6 +215,7 @@ private fun BoggleHighScoreDetailContent(
     words: List<String>,
     allWordsState: BoggleUnlimitedViewModel.AllWordsState,
     onLoadAllWords: (List<String>) -> Unit,
+    myProfile: UserProfileDto?,
 ) {
     var showAllWordsDialog by remember { mutableStateOf(false) }
     Column(
@@ -250,7 +255,7 @@ private fun BoggleHighScoreDetailContent(
         }
     }
     if (showAllWordsDialog) {
-        AllWordsDialog(state = allWordsState, onClose = { showAllWordsDialog = false })
+        AllWordsDialog(state = allWordsState, foundWords = words, myProfile = myProfile, onClose = { showAllWordsDialog = false })
     }
 }
 
@@ -261,6 +266,7 @@ private fun UnlimitedBoardScreen(
     validWords: List<String>,
     allWordsState: BoggleUnlimitedViewModel.AllWordsState,
     onLoadAllWords: (List<String>) -> Unit,
+    myProfile: UserProfileDto?,
 ) {
     var showAllWordsDialog by remember { mutableStateOf(false) }
     Column(
@@ -298,7 +304,7 @@ private fun UnlimitedBoardScreen(
         ) { Text("VIEW ALL POSSIBLE WORDS") }
     }
     if (showAllWordsDialog) {
-        AllWordsDialog(state = allWordsState, onClose = { showAllWordsDialog = false })
+        AllWordsDialog(state = allWordsState, foundWords = validWords, myProfile = myProfile, onClose = { showAllWordsDialog = false })
     }
 }
 
@@ -818,8 +824,11 @@ private fun UnlimitedResultsContent(
 @Composable
 private fun AllWordsDialog(
     state: BoggleUnlimitedViewModel.AllWordsState,
+    foundWords: List<String>,
+    myProfile: UserProfileDto?,
     onClose: () -> Unit,
 ) {
+    val found = remember(foundWords) { foundWords.map { it.uppercase() }.toSet() }
     Dialog(onDismissRequest = onClose) {
         Surface(
             modifier = Modifier.fillMaxWidth().heightIn(max = 560.dp),
@@ -843,13 +852,30 @@ private fun AllWordsDialog(
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         state.words.forEach { word ->
-                            Text(
-                                text = "$word (${scoreForWord(word)})",
-                                style = MaterialTheme.typography.bodyMedium,
+                            val showIcon = myProfile != null && word.uppercase() in found
+                            Row(
                                 modifier = Modifier
-                                    .background(MaterialTheme.colorScheme.surfaceVariant)
+                                    .background(
+                                        if (showIcon) WordsSolidColor.copy(alpha = 0.25f)
+                                        else MaterialTheme.colorScheme.surfaceVariant,
+                                    )
                                     .padding(horizontal = 10.dp, vertical = 6.dp),
-                            )
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                            ) {
+                                if (showIcon && myProfile != null) {
+                                    AvatarIcon(
+                                        myProfile.avatarId,
+                                        myProfile.avatarColorId,
+                                        avatarIconColor = myProfile.avatarIconColor,
+                                        size = 14.dp,
+                                    )
+                                }
+                                Text(
+                                    text = "$word (${scoreForWord(word)})",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                )
+                            }
                         }
                     }
                 }

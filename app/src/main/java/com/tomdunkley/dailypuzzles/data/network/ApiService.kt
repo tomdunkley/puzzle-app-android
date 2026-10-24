@@ -22,6 +22,7 @@ import com.tomdunkley.dailypuzzles.data.network.dto.UpdateProfileRequestDto
 import com.tomdunkley.dailypuzzles.data.network.dto.RegisterFcmTokenRequestDto
 import com.tomdunkley.dailypuzzles.data.network.dto.UserProfileDto
 import com.tomdunkley.dailypuzzles.data.network.dto.UserSearchResultDto
+import com.tomdunkley.dailypuzzles.data.network.dto.UserStatsDto
 import com.tomdunkley.dailypuzzles.data.network.dto.AchievementSummaryDto
 import com.tomdunkley.dailypuzzles.data.network.dto.PublicUserProfileDto
 import com.tomdunkley.dailypuzzles.data.network.dto.ClaimAchievementRequest
@@ -148,6 +149,9 @@ interface ApiService {
 
     @GET("v1/users/me/achievements")
     suspend fun getMyAchievements(): AchievementSummaryDto
+
+    @GET("v1/users/me/stats")
+    suspend fun getMyStats(): UserStatsDto
 
     @POST("v1/users/me/achievements/claim")
     suspend fun claimAchievement(@Body body: ClaimAchievementRequest): ClaimAchievementResponse

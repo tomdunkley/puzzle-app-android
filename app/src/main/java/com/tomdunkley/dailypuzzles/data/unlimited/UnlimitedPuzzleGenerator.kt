@@ -14,8 +14,18 @@ object UnlimitedPuzzleGenerator {
     fun seedCodeToLong(code: String): Long =
         code.uppercase().fold(0L) { acc, c -> acc * SEED_CHARS.length + SEED_CHARS.indexOf(c).coerceAtLeast(0) }
 
-    // Weighted letter selection based on Scrabble tile distribution (98 tiles, no blanks)
-    private const val LETTER_POOL =
+    // Must match BIG_BOGGLE_DICE in the backend's boggle.py so practice/challenge boards
+    // have the same letter distribution as the daily puzzle.
+    private val BIG_BOGGLE_DICE = listOf(
+        "AAAFRS", "AAEEEE", "AAFIRS", "ADENNN", "AEEEEM",
+        "AEEGMU", "AEGMNN", "AFIRSY", "BJKQXZ", "CCNSTW",
+        "CEIILT", "CEILPT", "CEIPST", "DDLNOR", "DHHLOR",
+        "DHHNOT", "DHLNOR", "EIIITT", "EMOTTT", "ENSSSU",
+        "FIPRSY", "GORRVW", "HIPRRY", "NOOTUW", "OOOTTU",
+    )
+
+    // Pre-dice generator, kept only to redraw practice high scores saved before the board was stored.
+    private const val LEGACY_LETTER_POOL =
         "AAAAAAAAABBCCDDDDEEEEEEEEEEEEFFGGGHHIIIIIIIIIJKLLLLMMNNNNNNOOOOOOOOPPQRRRRRRSSSSTTTTTTUUUUVVWWXYYZ"
 
     private val LARGE_NUMBERS = listOf(25, 50, 75, 100)
@@ -23,8 +33,16 @@ object UnlimitedPuzzleGenerator {
 
     fun generateBoggleBoard(seed: Long): List<String> {
         val random = Random(seed)
+        return BIG_BOGGLE_DICE.shuffled(random).map { die ->
+            val face = die[random.nextInt(die.length)].toString()
+            if (face == "Q") "QU" else face
+        }
+    }
+
+    fun generateLegacyBoggleBoard(seed: Long): List<String> {
+        val random = Random(seed)
         return List(25) {
-            val letter = LETTER_POOL[random.nextInt(LETTER_POOL.length)].toString()
+            val letter = LEGACY_LETTER_POOL[random.nextInt(LEGACY_LETTER_POOL.length)].toString()
             if (letter == "Q") "QU" else letter
         }
     }

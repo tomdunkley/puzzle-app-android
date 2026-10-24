@@ -41,6 +41,7 @@ fun ChallengeWaitingScreen(
     game: String = "",
     onBack: () -> Unit,
     onViewMyResult: (challengeId: String, userId: String, game: String) -> Unit,
+    onViewChallenge: (challengeId: String, myUserId: String, game: String) -> Unit,
     viewModel: ChallengeWaitingViewModel = viewModel(),
 ) {
     val resultState by viewModel.resultState.collectAsState()
@@ -85,9 +86,7 @@ fun ChallengeWaitingScreen(
                     }
                     is ChallengeResultUiState.Loaded -> ResultContent(
                         result = state,
-                        challengeId = challengeId,
-                        game = game,
-                        onViewResult = onViewMyResult,
+                        onViewResults = { onViewChallenge(challengeId, myUserId, game) },
                         onContinue = onBack,
                     )
                 }
@@ -138,9 +137,7 @@ private fun WaitingContent(
 @Composable
 private fun ResultContent(
     result: ChallengeResultUiState.Loaded,
-    challengeId: String,
-    game: String,
-    onViewResult: (challengeId: String, userId: String, game: String) -> Unit,
+    onViewResults: () -> Unit,
     onContinue: () -> Unit,
 ) {
     val outcomeText = when (result.outcome) {
@@ -158,21 +155,11 @@ private fun ResultContent(
     ScoreSummaryRow(result.myResult, result.opponentResult)
     Spacer(Modifier.height(24.dp))
     OutlinedButton(
-        onClick = { onViewResult(challengeId, result.myResult.userId, game) },
+        onClick = onViewResults,
         modifier = Modifier.fillMaxWidth(),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.onSurface),
-    ) { Text("VIEW YOUR BOARD") }
+    ) { Text("VIEW RESULTS") }
     Spacer(Modifier.height(8.dp))
-    if (result.opponentResult.opponentUserId != null || result.myResult.opponentUserId != null) {
-        val opponentId = result.myResult.opponentUserId ?: ""
-        val theirButtonText = if (game == "numbers") "VIEW SOLUTION" else "VIEW THEIR BOARD"
-        OutlinedButton(
-            onClick = { onViewResult(challengeId, opponentId, game) },
-            modifier = Modifier.fillMaxWidth(),
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.onSurface),
-        ) { Text(theirButtonText) }
-        Spacer(Modifier.height(8.dp))
-    }
     Button(
         onClick = onContinue,
         modifier = Modifier.fillMaxWidth(),

@@ -76,10 +76,6 @@ fun ScoreDetailScreen(
     viewModel: ScoreDetailViewModel = viewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsState()
-    val allWordsState by viewModel.allWordsState.collectAsState()
-    val context = LocalContext.current
-    var showAllWordsDialog by remember { mutableStateOf(false) }
-    var showSolutionDialog by remember { mutableStateOf(false) }
 
     LaunchedEffect(puzzleId, userId) { viewModel.load(puzzleId, userId) }
     val loadedDetail = (uiState as? ScoreDetailUiState.Loaded)?.detail
@@ -147,154 +143,197 @@ fun ScoreDetailScreen(
         },
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
     ) { padding ->
-        when (val state = uiState) {
-            is ScoreDetailUiState.Loading -> CenteredContent(Modifier.padding(padding)) {
-                CircularProgressIndicator()
-            }
-            is ScoreDetailUiState.Error -> CenteredContent(Modifier.padding(padding)) {
-                Text(state.message, style = MaterialTheme.typography.bodyLarge)
-            }
-            is ScoreDetailUiState.Loaded -> Column(
-                modifier = Modifier.fillMaxSize().padding(padding).padding(horizontal = 16.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                val isNumbers = state.detail.game == "numbers"
-                val isRoutes = state.detail.game == "routes"
-                if (isSignedIn && (isNumbers || isRoutes || state.detail.locked)) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .then(
-                                if (onViewProfile != null)
-                                    Modifier.clickable { onViewProfile(userId) }
-                                else Modifier,
+        ScoreDetailBody(
+            viewModel = viewModel,
+            userId = userId,
+            isSignedIn = isSignedIn,
+            onSignInClick = onSignInClick,
+            onViewProfile = onViewProfile,
+            modifier = Modifier.padding(padding),
+        )
+    }
+}
+
+/** A player whose found words get their avatar shown in the all-words list. */
+internal data class WordFinder(
+    val avatarId: String?,
+    val avatarColorId: String?,
+    val avatarIconColor: String?,
+    val words: Set<String>,
+)
+
+internal fun ScoreDetailDto.toWordFinder() = WordFinder(
+    avatarId = avatarId,
+    avatarColorId = avatarColorId,
+    avatarIconColor = avatarIconColor,
+    words = validWords.orEmpty().map { it.uppercase() }.toSet(),
+)
+
+@Composable
+internal fun ScoreDetailBody(
+    viewModel: ScoreDetailViewModel,
+    userId: String,
+    isSignedIn: Boolean,
+    onSignInClick: () -> Unit,
+    onViewProfile: ((String) -> Unit)?,
+    modifier: Modifier = Modifier,
+    wordFinders: List<WordFinder>? = null,
+) {
+    val uiState by viewModel.uiState.collectAsState()
+    val allWordsState by viewModel.allWordsState.collectAsState()
+    val context = LocalContext.current
+    var showAllWordsDialog by remember { mutableStateOf(false) }
+    var showSolutionDialog by remember { mutableStateOf(false) }
+
+    when (val state = uiState) {
+        is ScoreDetailUiState.Loading -> CenteredContent(modifier) {
+            CircularProgressIndicator()
+        }
+        is ScoreDetailUiState.Error -> CenteredContent(modifier) {
+            Text(state.message, style = MaterialTheme.typography.bodyLarge)
+        }
+        is ScoreDetailUiState.Loaded -> Column(
+            modifier = modifier.fillMaxSize().padding(horizontal = 16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            val isNumbers = state.detail.game == "numbers"
+            val isRoutes = state.detail.game == "routes"
+            if (isSignedIn && (isNumbers || isRoutes || state.detail.locked)) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .then(
+                            if (onViewProfile != null)
+                                Modifier.clickable { onViewProfile(userId) }
+                            else Modifier,
+                        )
+                        .padding(top = 12.dp, bottom = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    AvatarIcon(state.detail.avatarId, state.detail.avatarColorId, avatarIconColor = state.detail.avatarIconColor, size = 40.dp)
+                    Column(modifier = Modifier.padding(start = 12.dp)) {
+                        Text(state.detail.displayName, style = MaterialTheme.typography.titleLarge)
+                        if (state.detail.rankToday > 0) {
+                            Text(
+                                "Global rank ${if (state.detail.rankTodayIsTied) "=" else "#"}${state.detail.rankToday} today",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
-                            .padding(top = 12.dp, bottom = 4.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        AvatarIcon(state.detail.avatarId, state.detail.avatarColorId, avatarIconColor = state.detail.avatarIconColor, size = 40.dp)
-                        Column(modifier = Modifier.padding(start = 12.dp)) {
-                            Text(state.detail.displayName, style = MaterialTheme.typography.titleLarge)
-                            if (state.detail.rankToday > 0) {
-                                Text(
-                                    "Global rank ${if (state.detail.rankTodayIsTied) "=" else "#"}${state.detail.rankToday} today",
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                            }
                         }
                     }
                 }
-                val centeredLayout = isNumbers || isRoutes || state.detail.locked
-                Column(
-                    modifier = if (centeredLayout) {
-                        Modifier.weight(1f).padding(vertical = 12.dp)
-                    } else {
-                        Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(vertical = 12.dp)
-                    },
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = if (centeredLayout) {
-                        Arrangement.spacedBy(12.dp, Alignment.CenterVertically)
-                    } else {
-                        Arrangement.spacedBy(12.dp)
+            }
+            val centeredLayout = isNumbers || isRoutes || state.detail.locked
+            Column(
+                modifier = if (centeredLayout) {
+                    Modifier.weight(1f).padding(vertical = 12.dp)
+                } else {
+                    Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(vertical = 12.dp)
+                },
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = if (centeredLayout) {
+                    Arrangement.spacedBy(12.dp, Alignment.CenterVertically)
+                } else {
+                    Arrangement.spacedBy(12.dp)
+                },
+            ) {
+                when {
+                    isNumbers -> NumbersDetailContent(state.detail)
+                    isRoutes -> RoutesDetailContent(state.detail, state.routesPuzzle)
+                    else -> BoggleDetailContent(
+                        state.detail,
+                        isSignedIn,
+                        onViewProfile = onViewProfile,
+                    )
+                }
+            }
+
+            if (state.detail.game == "boggle" && !state.detail.locked) {
+                OutlinedButton(
+                    modifier = Modifier.fillMaxWidth(),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.onSurface),
+                    onClick = {
+                        viewModel.loadAllWords(state.detail.puzzleId)
+                        showAllWordsDialog = true
                     },
                 ) {
-                    when {
-                        isNumbers -> NumbersDetailContent(state.detail)
-                        isRoutes -> RoutesDetailContent(state.detail, state.routesPuzzle)
-                        else -> BoggleDetailContent(
-                            state.detail,
-                            isSignedIn,
-                            onViewProfile = onViewProfile,
-                        )
-                    }
+                    Text("VIEW ALL POSSIBLE WORDS")
                 }
+            }
+            if (isNumbers && !state.detail.locked && !state.detail.solutionSteps.isNullOrEmpty()) {
+                OutlinedButton(
+                    modifier = Modifier.fillMaxWidth(),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.onSurface),
+                    onClick = { showSolutionDialog = true },
+                ) {
+                    Text("VIEW SOLUTION")
+                }
+            }
+            val isChallenge = state.detail.puzzleId.startsWith("ch_")
+            if (state.isOwnScore && !isRoutes && !isChallenge) {
+                Button(
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.onSurface,
+                        contentColor = MaterialTheme.colorScheme.surface,
+                    ),
+                    onClick = {
+                        val date = state.detail.puzzleId.substringAfter("_")
+                        val text = if (isNumbers) {
+                            buildNumbersShareText(
+                                date = date,
+                                target = state.detail.target ?: 0,
+                                resultValue = state.detail.resultValue ?: 0,
+                                distance = state.detail.distance ?: 0,
+                                durationSeconds = state.detail.durationSeconds ?: 0,
+                                rankToday = if (isSignedIn && state.detail.rankToday > 0) state.detail.rankToday else null,
+                            )
+                        } else {
+                            buildBoggleShareText(
+                                date = date,
+                                score = state.detail.score ?: 0,
+                                wordCount = state.detail.validWords?.size ?: 0,
+                                rankToday = if (isSignedIn && state.detail.rankToday > 0) state.detail.rankToday else null,
+                            )
+                        }
+                        shareText(context, text)
+                    },
+                ) {
+                    Text("SHARE")
+                }
+            }
+            if (!isSignedIn) {
+                OutlinedButton(
+                    modifier = Modifier.fillMaxWidth(),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.onSurface),
+                    onClick = onSignInClick,
+                ) {
+                    Text("SIGN IN TO SAVE")
+                }
+            }
+            Spacer(modifier = Modifier.height(4.dp))
 
-                if (state.detail.game == "boggle" && !state.detail.locked) {
-                    OutlinedButton(
-                        modifier = Modifier.fillMaxWidth(),
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.onSurface),
-                        onClick = {
-                            viewModel.loadAllWords(state.detail.puzzleId)
-                            showAllWordsDialog = true
-                        },
-                    ) {
-                        Text("VIEW ALL POSSIBLE WORDS")
-                    }
-                }
-                if (isNumbers && !state.detail.locked && !state.detail.solutionSteps.isNullOrEmpty()) {
-                    OutlinedButton(
-                        modifier = Modifier.fillMaxWidth(),
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.onSurface),
-                        onClick = { showSolutionDialog = true },
-                    ) {
-                        Text("VIEW SOLUTION")
-                    }
-                }
-                if (state.isOwnScore && !isRoutes) {
-                    Button(
-                        modifier = Modifier.fillMaxWidth(),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = MaterialTheme.colorScheme.onSurface,
-                            contentColor = MaterialTheme.colorScheme.surface,
-                        ),
-                        onClick = {
-                            val date = state.detail.puzzleId.substringAfter("_")
-                            val text = if (isNumbers) {
-                                buildNumbersShareText(
-                                    date = date,
-                                    target = state.detail.target ?: 0,
-                                    resultValue = state.detail.resultValue ?: 0,
-                                    distance = state.detail.distance ?: 0,
-                                    durationSeconds = state.detail.durationSeconds ?: 0,
-                                    rankToday = if (isSignedIn && state.detail.rankToday > 0) state.detail.rankToday else null,
-                                )
-                            } else {
-                                buildBoggleShareText(
-                                    date = date,
-                                    score = state.detail.score ?: 0,
-                                    wordCount = state.detail.validWords?.size ?: 0,
-                                    rankToday = if (isSignedIn && state.detail.rankToday > 0) state.detail.rankToday else null,
-                                )
-                            }
-                            shareText(context, text)
-                        },
-                    ) {
-                        Text("SHARE")
-                    }
-                }
-                if (!isSignedIn) {
-                    OutlinedButton(
-                        modifier = Modifier.fillMaxWidth(),
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.onSurface),
-                        onClick = onSignInClick,
-                    ) {
-                        Text("SIGN IN TO SAVE")
-                    }
-                }
-                Spacer(modifier = Modifier.height(4.dp))
-
-                if (showAllWordsDialog) {
-                    AllWordsDialog(
-                        state = allWordsState,
-                        onClose = { showAllWordsDialog = false },
-                    )
-                }
-                if (showSolutionDialog) {
-                    SolutionDialog(
-                        steps = state.detail.solutionSteps ?: emptyList(),
-                        target = state.detail.target ?: 0,
-                        onClose = { showSolutionDialog = false },
-                    )
-                }
+            if (showAllWordsDialog) {
+                AllWordsDialog(
+                    state = allWordsState,
+                    finders = wordFinders ?: listOf(state.detail.toWordFinder()),
+                    onClose = { showAllWordsDialog = false },
+                )
+            }
+            if (showSolutionDialog) {
+                SolutionDialog(
+                    steps = state.detail.solutionSteps ?: emptyList(),
+                    target = state.detail.target ?: 0,
+                    onClose = { showSolutionDialog = false },
+                )
             }
         }
     }
 }
 
 @Composable
-private fun AllWordsDialog(state: AllWordsState, onClose: () -> Unit) {
+private fun AllWordsDialog(state: AllWordsState, finders: List<WordFinder>, onClose: () -> Unit) {
     Dialog(onDismissRequest = onClose) {
         Surface(
             modifier = Modifier.fillMaxWidth().heightIn(max = 560.dp),
@@ -326,13 +365,30 @@ private fun AllWordsDialog(state: AllWordsState, onClose: () -> Unit) {
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         state.words.forEach { entry ->
-                            Text(
-                                text = "${entry.word} (${entry.score})",
-                                style = MaterialTheme.typography.bodyMedium,
+                            val foundBy = finders.filter { entry.word.uppercase() in it.words }
+                            Row(
                                 modifier = Modifier
-                                    .background(MaterialTheme.colorScheme.surfaceVariant)
+                                    .background(
+                                        if (foundBy.isNotEmpty()) WordsSolidColor.copy(alpha = 0.25f)
+                                        else MaterialTheme.colorScheme.surfaceVariant,
+                                    )
                                     .padding(horizontal = 10.dp, vertical = 6.dp),
-                            )
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                            ) {
+                                foundBy.forEach { finder ->
+                                    AvatarIcon(
+                                        finder.avatarId,
+                                        finder.avatarColorId,
+                                        avatarIconColor = finder.avatarIconColor,
+                                        size = 14.dp,
+                                    )
+                                }
+                                Text(
+                                    text = "${entry.word} (${entry.score})",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                )
+                            }
                         }
                     }
                 }

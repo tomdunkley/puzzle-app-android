@@ -7,6 +7,7 @@ import com.tomdunkley.dailypuzzles.data.boggle.BoggleSolver
 import com.tomdunkley.dailypuzzles.data.network.dto.AllWordDto
 import com.tomdunkley.dailypuzzles.data.network.dto.ScoreDetailDto
 import com.tomdunkley.dailypuzzles.data.network.toUserMessage
+import com.tomdunkley.dailypuzzles.data.unlimited.UnlimitedPuzzleGenerator
 import com.tomdunkley.dailypuzzles.ui.screens.boggle.scoreForWord
 import com.tomdunkley.dailypuzzles.ui.screens.roots.RootsPuzzle
 import com.tomdunkley.dailypuzzles.ui.screens.roots.RootsPuzzleGenerator
@@ -56,12 +57,23 @@ class ScoreDetailViewModel : ViewModel() {
                 }
                 detail to (me.userId == userId)
             }.onSuccess { (detail, isOwnScore) ->
-                val routesPuzzle = if (detail.game == "routes" && !detail.locked && !puzzleId.startsWith("ch_")) {
-                    val dateStr = puzzleId.substringAfter("_")
-                    val gridSize = RootsViewModel.gridSizeForDate(dateStr)
-                    val seed = RootsViewModel.seedFromPuzzleId(puzzleId)
-                    withContext(Dispatchers.Default) { RootsPuzzleGenerator.generate(seed, gridSize) }
-                } else null
+                val routesPuzzle = when {
+                    detail.game != "routes" || detail.locked -> null
+                    puzzleId.startsWith("ch_") -> {
+                        val seed = detail.seed
+                        val gridSize = detail.gridSize
+                        if (seed.isNullOrEmpty() || gridSize == null) null
+                        else withContext(Dispatchers.Default) {
+                            RootsPuzzleGenerator.generate(UnlimitedPuzzleGenerator.seedCodeToLong(seed), gridSize)
+                        }
+                    }
+                    else -> {
+                        val dateStr = puzzleId.substringAfter("_")
+                        val gridSize = RootsViewModel.gridSizeForDate(dateStr)
+                        val seed = RootsViewModel.seedFromPuzzleId(puzzleId)
+                        withContext(Dispatchers.Default) { RootsPuzzleGenerator.generate(seed, gridSize) }
+                    }
+                }
                 _uiState.value = ScoreDetailUiState.Loaded(detail, isOwnScore, routesPuzzle)
             }.onFailure {
                 _uiState.value = ScoreDetailUiState.Error(it.toUserMessage("Couldn't load that score"))
