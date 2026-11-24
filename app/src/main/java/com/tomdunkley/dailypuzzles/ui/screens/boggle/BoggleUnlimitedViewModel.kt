@@ -257,7 +257,7 @@ class BoggleUnlimitedViewModel : ViewModel() {
         } else {
             val prevHighScore = UnlimitedHighScoreStore.boggleHighScore
             UnlimitedHighScoreStore.updateBoggleScore(score, _seed.value, state.foundWords, currentBoard)
-            _isNewBestScore.value = prevHighScore == -1 || score > prevHighScore
+            _isNewBestScore.value = score > 0 && (prevHighScore == -1 || score > prevHighScore)
             _uiState.value = BoggleUiState.Results(
                 score = score,
                 validWords = state.foundWords,
