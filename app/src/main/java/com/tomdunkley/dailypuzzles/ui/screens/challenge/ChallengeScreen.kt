@@ -188,7 +188,7 @@ private fun GameChallengeSection(
                 Text(gameName, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = gameColor)
             }
             Text(
-                challengeRecordText(game.recordWins, game.recordDraws, game.recordLosses, game.recordWinStreak),
+                challengeRecordText(game.recordWins, game.recordDraws, game.recordLosses, game.recordWinStreak, game.recordBestWinStreak),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

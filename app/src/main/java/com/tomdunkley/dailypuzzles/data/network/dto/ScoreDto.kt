@@ -106,4 +106,6 @@ data class ScoreDetailDto(
     @SerialName("opponent_avatar_icon_color") val opponentAvatarIconColor: String? = null,
     /** Challenges only: "win" | "loss" | "draw" for this user, decided by the server. */
     val outcome: String? = null,
+    @SerialName("win_streak") val winStreak: Int? = null,
+    @SerialName("best_win_streak") val bestWinStreak: Int? = null,
 )

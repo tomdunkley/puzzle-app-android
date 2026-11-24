@@ -63,6 +63,7 @@ import com.tomdunkley.dailypuzzles.data.challenges.InProgressChallengeStore
 import com.tomdunkley.dailypuzzles.data.network.dto.ChallengeSummaryGameDto
 import com.tomdunkley.dailypuzzles.data.network.dto.FriendSummaryDto
 import com.tomdunkley.dailypuzzles.ui.components.AvatarIcon
+import com.tomdunkley.dailypuzzles.ui.components.ChallengeStreakPills
 import com.tomdunkley.dailypuzzles.ui.components.NumbersSolidColor
 import com.tomdunkley.dailypuzzles.ui.components.RootsSolidColor
 import com.tomdunkley.dailypuzzles.ui.components.SectionTopBar
@@ -420,7 +421,7 @@ private fun ColumnScope.PreviousChallengeContent(
                 )
             }
             Text(
-                challengeRecordText(game.recordWins, game.recordDraws, game.recordLosses, game.recordWinStreak),
+                challengeRecordText(game.recordWins, game.recordDraws, game.recordLosses, game.recordWinStreak, game.recordBestWinStreak),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -619,7 +620,7 @@ private fun FriendGameCard(
                             )
                         }
                         Text(
-                            challengeRecordText(game.recordWins, game.recordDraws, game.recordLosses, game.recordWinStreak),
+                            challengeRecordText(game.recordWins, game.recordDraws, game.recordLosses, game.recordWinStreak, game.recordBestWinStreak),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -685,6 +686,8 @@ private fun ResultQueueScreen(
                 fontWeight = FontWeight.Bold,
                 textAlign = TextAlign.Center,
             )
+            Spacer(Modifier.height(12.dp))
+            ChallengeStreakPills(game.game, game.recordWinStreak, game.recordBestWinStreak)
             Spacer(Modifier.height(16.dp))
             if (lastResult != null) {
                 Row(

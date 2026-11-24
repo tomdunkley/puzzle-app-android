@@ -21,15 +21,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import com.tomdunkley.dailypuzzles.data.challenges.CompletedChallengesStore
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.tomdunkley.dailypuzzles.data.challenges.CompletedChallengesStore
 import com.tomdunkley.dailypuzzles.data.network.dto.ScoreDetailDto
 import com.tomdunkley.dailypuzzles.ui.components.AvatarIcon
+import com.tomdunkley.dailypuzzles.ui.components.ChallengeStreakPills
 import com.tomdunkley.dailypuzzles.ui.components.SectionTopBar
 
 @Composable
@@ -150,6 +151,12 @@ private fun ResultContent(
         style = MaterialTheme.typography.headlineMedium,
         fontWeight = FontWeight.Bold,
         textAlign = TextAlign.Center,
+    )
+    Spacer(Modifier.height(12.dp))
+    ChallengeStreakPills(
+        game = result.myResult.game,
+        winStreak = result.myResult.winStreak ?: 0,
+        bestWinStreak = result.myResult.bestWinStreak ?: 0,
     )
     Spacer(Modifier.height(16.dp))
     ScoreSummaryRow(result.myResult, result.opponentResult)
