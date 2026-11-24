@@ -2,6 +2,7 @@ package com.tomdunkley.dailypuzzles.ui.screens.challenge
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.tomdunkley.dailypuzzles.data.auth.AuthRepository
 import com.tomdunkley.dailypuzzles.data.challenges.ChallengeGameStore
 import com.tomdunkley.dailypuzzles.data.challenges.InProgressChallengeStore
 import com.tomdunkley.dailypuzzles.data.network.dto.ChallengePuzzleDataDto
@@ -9,12 +10,12 @@ import com.tomdunkley.dailypuzzles.data.network.dto.ChallengeSummaryGameDto
 import com.tomdunkley.dailypuzzles.data.network.dto.CreateChallengeRequestDto
 import com.tomdunkley.dailypuzzles.data.network.dto.PublicUserProfileDto
 import com.tomdunkley.dailypuzzles.data.network.toUserMessage
-import com.tomdunkley.dailypuzzles.data.auth.AuthRepository
 import com.tomdunkley.dailypuzzles.data.unlimited.UnlimitedPuzzleGenerator
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import retrofit2.HttpException
 
 sealed interface ChallengeUiState {
     data object Loading : ChallengeUiState
@@ -111,6 +112,9 @@ class ChallengeViewModel : ViewModel() {
                 _navEvent.value = ChallengeNavEvent.StartGame(game, challengeId)
             }.onFailure {
                 ChallengeGameStore.clear()
+                // 409: the friend started this same challenge a moment ago -- reload so
+                // theirs shows up, ready to respond to, instead of silently doing nothing.
+                if ((it as? HttpException)?.code() == 409) load(friendId)
             }
             _isCreatingChallenge.value = false
         }

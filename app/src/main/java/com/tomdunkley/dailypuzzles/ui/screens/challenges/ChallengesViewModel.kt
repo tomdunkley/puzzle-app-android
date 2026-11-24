@@ -23,6 +23,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import retrofit2.HttpException
 
 data class FriendChallengeData(
     val friend: FriendSummaryDto,
@@ -133,6 +134,9 @@ class ChallengesViewModel : ViewModel() {
                 _navEvent.value = ChallengesNavEvent.StartGame(game)
             }.onFailure {
                 ChallengeGameStore.clear()
+                // 409: the friend started this same challenge a moment ago -- reload so
+                // theirs shows up, ready to respond to, instead of silently doing nothing.
+                if ((it as? HttpException)?.code() == 409) load()
             }
             _isCreating.value = false
         }
