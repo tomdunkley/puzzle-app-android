@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -27,6 +28,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -74,18 +76,41 @@ fun ChallengeResultScreen(
     }
     val seed = myDetail?.seed?.takeIf { it.matches(Regex("[A-Z0-9]{5}")) }
     val opponentName = myDetail?.opponentName ?: "Opponent"
+    // Until our own result has loaded there's nothing real to show, so no placeholder
+    // tabs/avatars/"vs Opponent" -- just the title and a spinner.
+    val subtitle = listOfNotNull(seed, myDetail?.opponentName?.let { "vs $it" })
+        .joinToString("  ·  ")
+        .ifEmpty { null }
 
     Scaffold(
         topBar = {
             SectionTopBar(
                 title = gameLabel,
-                subtitle = listOfNotNull(seed, "vs $opponentName").joinToString("  ·  "),
+                subtitle = subtitle,
                 backgroundColor = gameColor.copy(alpha = 0.15f),
                 onBack = onBack,
             )
         },
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
     ) { padding ->
+        val loadState = myState
+        if (loadState !is ScoreDetailUiState.Loaded) {
+            Box(
+                modifier = Modifier.fillMaxSize().padding(padding).padding(24.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                if (loadState is ScoreDetailUiState.Error) {
+                    Text(
+                        loadState.message,
+                        style = MaterialTheme.typography.bodyLarge,
+                        textAlign = TextAlign.Center,
+                    )
+                } else {
+                    CircularProgressIndicator()
+                }
+            }
+            return@Scaffold
+        }
         Column(modifier = Modifier.fillMaxSize().padding(padding)) {
             Row(modifier = Modifier.fillMaxWidth()) {
                 ResultTab(
