@@ -148,8 +148,8 @@ private fun SignedInContent(
                 items(loaded.incomingRequests, key = { "r:${it.userId}" }) { request ->
                     IncomingRequestRow(
                         request,
-                        onAccept = { viewModel.acceptRequest(request.userId); onMutation() },
-                        onDecline = { viewModel.declineRequest(request.userId); onMutation() },
+                        onAccept = { viewModel.acceptRequest(request.userId, onDone = onMutation) },
+                        onDecline = { viewModel.declineRequest(request.userId, onDone = onMutation) },
                         onViewProfile = { onViewProfile(request.userId) },
                     )
                 }

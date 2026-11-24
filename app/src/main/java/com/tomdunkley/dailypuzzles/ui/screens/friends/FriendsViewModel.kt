@@ -91,17 +91,19 @@ class FriendsViewModel : ViewModel() {
         }
     }
 
-    fun acceptRequest(userId: String) {
+    /** [onDone] runs once the server has applied it -- e.g. to refresh the tab badge,
+     * which would otherwise re-read the request list before it had changed. */
+    fun acceptRequest(userId: String, onDone: () -> Unit = {}) {
         viewModelScope.launch {
             runCatching { ApiClient.authenticatedService.acceptFriendRequest(userId) }
-                .onSuccess { refreshAfterMutation() }
+                .onSuccess { refreshAfterMutation(); onDone() }
         }
     }
 
-    fun declineRequest(userId: String) {
+    fun declineRequest(userId: String, onDone: () -> Unit = {}) {
         viewModelScope.launch {
             runCatching { ApiClient.authenticatedService.declineFriendRequest(userId) }
-                .onSuccess { refreshAfterMutation() }
+                .onSuccess { refreshAfterMutation(); onDone() }
         }
     }
 
