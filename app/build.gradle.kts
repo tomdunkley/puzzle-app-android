@@ -39,6 +39,13 @@ android {
     }
 
     buildTypes {
+        debug {
+            // Local testing: gradlew installDebug -PapiBaseUrl=http://10.0.2.2:8000/
+            // (see webapp/scripts/local_server.py). Release builds always use the real API.
+            (project.findProperty("apiBaseUrl") as String?)?.let {
+                buildConfigField("String", "API_BASE_URL", "\"$it\"")
+            }
+        }
         release {
             isMinifyEnabled = false
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
