@@ -57,6 +57,7 @@ data class ChallengeSummaryGameDto(
     @SerialName("record_wins") val recordWins: Int = 0,
     @SerialName("record_losses") val recordLosses: Int = 0,
     @SerialName("record_draws") val recordDraws: Int = 0,
+    @SerialName("record_win_streak") val recordWinStreak: Int = 0,
     @SerialName("last_challenge_id") val lastChallengeId: String? = null,
     @SerialName("last_result") val lastResult: LastChallengeResultDto? = null,
     @SerialName("expires_at_epoch") val expiresAtEpoch: Long? = null,
