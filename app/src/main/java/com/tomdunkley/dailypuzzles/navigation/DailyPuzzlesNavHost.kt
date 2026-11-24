@@ -21,6 +21,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -121,6 +122,15 @@ fun DailyPuzzlesNavHost(mainViewModel: MainViewModel = viewModel()) {
         }
     }
 
+    // Screens below a tab (Friends, Settings, a game, a profile...) keep that tab
+    // highlighted: remember the last tab root visited and fall back to it.
+    val tabRoutes = remember { bottomNavItems.map { it.route }.toSet() }
+    var lastTabRoute by rememberSaveable { mutableStateOf(Routes.HOME) }
+    LaunchedEffect(currentRoute) {
+        if (currentRoute != null && currentRoute in tabRoutes) lastTabRoute = currentRoute
+    }
+    val selectedTabRoute = if (currentRoute != null && currentRoute in tabRoutes) currentRoute else lastTabRoute
+
     val hideBottomBar = currentRoute == Routes.VERIFY_EMAIL ||
         currentRoute == Routes.BOGGLE_TUTORIAL ||
         currentRoute == Routes.NUMBERS_TUTORIAL ||
@@ -147,7 +157,7 @@ fun DailyPuzzlesNavHost(mainViewModel: MainViewModel = viewModel()) {
                     ) {
                         bottomNavItems.forEach { item ->
                             NavigationBarItem(
-                                selected = currentRoute == item.route,
+                                selected = selectedTabRoute == item.route,
                                 onClick = {
                                     // If this tab's destination is already somewhere in the back
                                     // stack (e.g. you're on a friend's score detail, reached via
