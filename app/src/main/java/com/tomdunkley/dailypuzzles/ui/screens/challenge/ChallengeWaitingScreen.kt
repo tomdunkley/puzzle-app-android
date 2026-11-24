@@ -32,6 +32,7 @@ import com.tomdunkley.dailypuzzles.data.network.dto.ScoreDetailDto
 import com.tomdunkley.dailypuzzles.ui.components.AvatarIcon
 import com.tomdunkley.dailypuzzles.ui.components.ChallengeStreakPills
 import com.tomdunkley.dailypuzzles.ui.components.SectionTopBar
+import com.tomdunkley.dailypuzzles.ui.components.pointsText
 
 @Composable
 fun ChallengeWaitingScreen(
@@ -152,7 +153,6 @@ private fun ResultContent(
         fontWeight = FontWeight.Bold,
         textAlign = TextAlign.Center,
     )
-    Spacer(Modifier.height(12.dp))
     ChallengeStreakPills(
         game = result.myResult.game,
         winStreak = result.myResult.winStreak ?: 0,
@@ -207,7 +207,7 @@ private fun ScoreSummaryRow(myResult: ScoreDetailDto, opponentResult: ScoreDetai
 }
 
 private fun formatSummary(result: ScoreDetailDto): String = when (result.game) {
-    "boggle" -> "${result.score ?: 0} pts"
+    "boggle" -> pointsText(result.score ?: 0)
     "numbers" -> {
         val d = result.distance ?: 0
         val secs = result.durationSeconds ?: 0

@@ -64,6 +64,7 @@ import com.tomdunkley.dailypuzzles.ui.components.NumbersSolidColor
 import com.tomdunkley.dailypuzzles.ui.components.SectionTopBar
 import com.tomdunkley.dailypuzzles.ui.components.WordsAccentColor
 import com.tomdunkley.dailypuzzles.ui.components.WordsSolidColor
+import com.tomdunkley.dailypuzzles.ui.components.pointsText
 
 data class Puzzle(
     val id: String,
@@ -173,7 +174,7 @@ fun HomeScreen(
                     if (isDeveloper) {
                         item(key = "${puzzle.id}_unlimited") {
                             val practiceHighScore = when (puzzle.id) {
-                                "boggle" -> if (bogglePracticeHighScore >= 0) "$bogglePracticeHighScore pts" else ""
+                                "boggle" -> if (bogglePracticeHighScore >= 0) pointsText(bogglePracticeHighScore) else ""
                                 "numbers" -> when {
                                     numbersPracticeBestDistance < 0 -> ""
                                     numbersPracticeBestDistance == 0 -> "Exact! in ${numbersPracticeBestTimeSeconds}s"

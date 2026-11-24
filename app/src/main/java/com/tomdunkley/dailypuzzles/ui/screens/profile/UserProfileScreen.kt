@@ -49,6 +49,7 @@ import com.tomdunkley.dailypuzzles.ui.components.NumbersSolidColor
 import com.tomdunkley.dailypuzzles.ui.components.RootsSolidColor
 import com.tomdunkley.dailypuzzles.ui.components.SectionTopBar
 import com.tomdunkley.dailypuzzles.ui.components.WordsSolidColor
+import com.tomdunkley.dailypuzzles.ui.components.pointsText
 
 @Composable
 fun UserProfileScreen(
@@ -324,7 +325,7 @@ private fun TodayScoreRow(
                     val s = secs % 60
                     "Best: ${if (m > 0) "${m}m ${s}s" else "${s}s"}"
                 }
-                else -> "Best: ${best.score} pts (words: ${best.wordCount ?: 0})"
+                else -> "Best: ${pointsText(best.score ?: 0)} (words: ${best.wordCount ?: 0})"
             }
             Text(bestText, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }

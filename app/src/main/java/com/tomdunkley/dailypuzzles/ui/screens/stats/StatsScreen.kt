@@ -50,6 +50,7 @@ import com.tomdunkley.dailypuzzles.ui.components.NumbersSolidColor
 import com.tomdunkley.dailypuzzles.ui.components.RootsSolidColor
 import com.tomdunkley.dailypuzzles.ui.components.SectionTopBar
 import com.tomdunkley.dailypuzzles.ui.components.WordsSolidColor
+import com.tomdunkley.dailypuzzles.ui.components.pointsText
 import com.tomdunkley.dailypuzzles.util.formatDisplayDate
 import java.time.LocalDate
 
@@ -138,7 +139,7 @@ private fun StatsContent(
             StatRow("Longest streak", streakText(words.longestStreak))
             StatRow(
                 label = "Best score",
-                value = words.bestScore?.let { "${it.score} pts (${it.wordCount} words)" },
+                value = words.bestScore?.let { "${pointsText(it.score)} (${it.wordCount} words)" },
                 puzzleId = words.bestScore?.puzzleId,
                 onView = onViewScore,
             )

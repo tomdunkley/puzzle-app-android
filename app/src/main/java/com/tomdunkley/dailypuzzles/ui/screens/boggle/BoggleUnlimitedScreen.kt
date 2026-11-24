@@ -79,6 +79,7 @@ import com.tomdunkley.dailypuzzles.ui.components.FeedbackPill
 import com.tomdunkley.dailypuzzles.ui.components.SectionTopBar
 import com.tomdunkley.dailypuzzles.ui.components.WordsSolidColor
 import com.tomdunkley.dailypuzzles.ui.components.displayLetter
+import com.tomdunkley.dailypuzzles.ui.components.pointsText
 
 @Composable
 fun BoggleUnlimitedScreen(
@@ -375,7 +376,7 @@ private fun UnlimitedIntroContent(
                         tint = WordsSolidColor,
                     )
                     Text(
-                        "$highScore pts",
+                        pointsText(highScore),
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurface,
                     )
@@ -774,7 +775,7 @@ private fun UnlimitedResultsContent(
     ) {
         if (highScore >= 0) {
             BestScorePill(
-                text = if (isNewBest) "New best!" else "$highScore pts (words: $highScoreWordCount)",
+                text = if (isNewBest) "New best!" else "${pointsText(highScore)} (words: $highScoreWordCount)",
                 iconTint = WordsSolidColor,
             )
         }

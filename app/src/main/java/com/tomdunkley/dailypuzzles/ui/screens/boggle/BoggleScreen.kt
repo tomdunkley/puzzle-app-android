@@ -69,6 +69,7 @@ import com.tomdunkley.dailypuzzles.ui.components.SectionTopBar
 import com.tomdunkley.dailypuzzles.ui.components.TrophyUnlockedBanner
 import com.tomdunkley.dailypuzzles.ui.components.WordsSolidColor
 import com.tomdunkley.dailypuzzles.ui.components.displayLetter
+import com.tomdunkley.dailypuzzles.ui.components.pointsText
 import com.tomdunkley.dailypuzzles.ui.share.buildBoggleShareText
 import com.tomdunkley.dailypuzzles.ui.share.shareText
 import kotlinx.coroutines.launch
@@ -504,9 +505,9 @@ private fun ResultsContent(
                     BestScorePill(text = "New best!", iconTint = WordsSolidColor)
                 } else if (state.dailyBestScore != null) {
                     val bestText = if (state.dailyBestWordCount != null) {
-                        "${state.dailyBestScore} pts (words: ${state.dailyBestWordCount})"
+                        "${pointsText(state.dailyBestScore)} (words: ${state.dailyBestWordCount})"
                     } else {
-                        "${state.dailyBestScore} pts"
+                        pointsText(state.dailyBestScore)
                     }
                     BestScorePill(text = bestText, iconTint = WordsSolidColor)
                 }
