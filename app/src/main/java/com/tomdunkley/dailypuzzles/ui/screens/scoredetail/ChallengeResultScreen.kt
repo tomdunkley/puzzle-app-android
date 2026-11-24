@@ -76,7 +76,7 @@ fun ChallengeResultScreen(
     }
     val seed = myDetail?.seed?.takeIf { it.matches(Regex("[A-Z0-9]{5}")) }
     val opponentName = myDetail?.opponentName ?: "Opponent"
-    // Until our own result has loaded there's nothing real to show, so no placeholder
+    // Until the results have loaded there's nothing real to show, so no placeholder
     // tabs/avatars/"vs Opponent" -- just the title and a spinner.
     val subtitle = listOfNotNull(seed, myDetail?.opponentName?.let { "vs $it" })
         .joinToString("  ·  ")
@@ -94,7 +94,10 @@ fun ChallengeResultScreen(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
     ) { padding ->
         val loadState = myState
-        if (loadState !is ScoreDetailUiState.Loaded) {
+        // Also wait for the opponent's side (when there is one), so the word-finder
+        // markers in the lists don't pop in after the page has appeared.
+        val opponentPending = opponentUserId != null && theirState is ScoreDetailUiState.Loading
+        if (loadState !is ScoreDetailUiState.Loaded || opponentPending) {
             Box(
                 modifier = Modifier.fillMaxSize().padding(padding).padding(24.dp),
                 contentAlignment = Alignment.Center,
