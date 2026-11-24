@@ -22,9 +22,10 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
@@ -34,6 +35,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -51,6 +53,7 @@ import com.tomdunkley.dailypuzzles.ui.components.RootsSolidColor
 import com.tomdunkley.dailypuzzles.ui.components.SectionTopBar
 import com.tomdunkley.dailypuzzles.ui.components.WordsAccentColor
 import com.tomdunkley.dailypuzzles.ui.components.WordsSolidColor
+import com.tomdunkley.dailypuzzles.ui.components.numbersOpSymbol
 import com.tomdunkley.dailypuzzles.ui.screens.roots.RootsGridCanvas
 import kotlinx.coroutines.launch
 
@@ -466,12 +469,14 @@ private fun NumbersFullIllustration() {
                 fontWeight = FontWeight.Bold,
             )
         }
+        // Mirrors NumbersScreen's PlayingContent (tile, operator and RESET styling) so
+        // the tutorial looks like the game you're about to play.
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .border(BorderStroke(1.dp, MaterialTheme.colorScheme.onSurface))
-                .padding(12.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -492,7 +497,7 @@ private fun NumbersFullIllustration() {
                                 ) {
                                     Text(
                                         num,
-                                        style = MaterialTheme.typography.titleMedium,
+                                        style = MaterialTheme.typography.headlineSmall,
                                         fontWeight = FontWeight.Bold,
                                     )
                                 }
@@ -502,19 +507,21 @@ private fun NumbersFullIllustration() {
                 }
                 // Right: operators + reset
                 Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf("+" to "−", "×" to "÷").forEach { (a, b) ->
+                    val opShape = RoundedCornerShape(12.dp)
+                    listOf("+" to "-", "*" to "/").forEach { (a, b) ->
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             listOf(a, b).forEach { op ->
                                 Box(
                                     modifier = Modifier
                                         .weight(1f)
-                                        .aspectRatio(1f)
-                                        .background(MaterialTheme.colorScheme.surfaceVariant)
-                                        .border(BorderStroke(1.dp, MaterialTheme.colorScheme.onSurface)),
+                                        .height(80.dp)
+                                        .clip(opShape)
+                                        .background(MaterialTheme.colorScheme.surfaceVariant, opShape)
+                                        .border(BorderStroke(1.dp, MaterialTheme.colorScheme.onSurface), opShape),
                                     contentAlignment = Alignment.Center,
                                 ) {
                                     Text(
-                                        op,
+                                        numbersOpSymbol(op),
                                         style = MaterialTheme.typography.titleLarge,
                                         fontWeight = FontWeight.Bold,
                                     )
@@ -522,14 +529,19 @@ private fun NumbersFullIllustration() {
                             }
                         }
                     }
+                    val resetShape = RoundedCornerShape(percent = 50)
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .aspectRatio(2f)
-                            .border(BorderStroke(1.dp, MaterialTheme.colorScheme.onSurface)),
+                            .height(80.dp)
+                            .border(BorderStroke(1.dp, MaterialTheme.colorScheme.onSurface), resetShape),
                         contentAlignment = Alignment.Center,
                     ) {
-                        Text("RESET", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                        Text(
+                            "RESET",
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.primary,
+                        )
                     }
                 }
             }
