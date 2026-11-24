@@ -48,6 +48,9 @@ class ChallengeWaitingViewModel : ViewModel() {
     }
 
     private fun computeOutcome(myResult: ScoreDetailDto, opponentResult: ScoreDetailDto): String {
+        // The server decides (same tie rules as the leaderboards); the local comparison
+        // below is only a fallback for an older backend that doesn't send it.
+        myResult.outcome?.let { return it }
         val game = myResult.game
         val myKey = rankingKey(game, myResult)
         val oppKey = rankingKey(game, opponentResult)
@@ -68,7 +71,7 @@ class ChallengeWaitingViewModel : ViewModel() {
                 if (distance == 0) Pair(0, -duration) else Pair(-distance, 0)
             }
             "routes" -> Pair(-(result.durationSeconds ?: Int.MAX_VALUE), 0)
-            else -> Pair(result.score ?: 0, 0)
+            else -> Pair(result.score ?: 0, result.validWords?.size ?: 0)
         }
     }
 }
