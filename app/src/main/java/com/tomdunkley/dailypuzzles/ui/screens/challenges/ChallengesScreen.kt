@@ -686,7 +686,6 @@ private fun ResultQueueScreen(
                 fontWeight = FontWeight.Bold,
                 textAlign = TextAlign.Center,
             )
-            Spacer(Modifier.height(12.dp))
             ChallengeStreakPills(game.game, game.recordWinStreak, game.recordBestWinStreak)
             Spacer(Modifier.height(16.dp))
             if (lastResult != null) {
