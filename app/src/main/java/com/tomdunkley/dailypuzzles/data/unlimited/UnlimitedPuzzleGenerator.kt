@@ -1,5 +1,7 @@
 package com.tomdunkley.dailypuzzles.data.unlimited
 
+import com.tomdunkley.dailypuzzles.data.network.dto.NumbersStepDto
+import com.tomdunkley.dailypuzzles.data.numbers.NumbersSolver
 import kotlin.random.Random
 
 object UnlimitedPuzzleGenerator {
@@ -29,7 +31,9 @@ object UnlimitedPuzzleGenerator {
         "AAAAAAAAABBCCDDDDEEEEEEEEEEEEFFGGGHHIIIIIIIIIJKLLLLMMNNNNNNOOOOOOOOPPQRRRRRRSSSSTTTTTTUUUUVVWWXYYZ"
 
     private val LARGE_NUMBERS = listOf(25, 50, 75, 100)
-    private val SMALL_NUMBERS = listOf(1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10)
+    // Old Countdown-style deck (at most two of each small number), kept only to redraw
+    // practice bests saved before small numbers could repeat freely.
+    private val LEGACY_SMALL_NUMBERS = listOf(1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10)
 
     fun generateBoggleBoard(seed: Long): List<String> {
         val random = Random(seed)
@@ -47,13 +51,38 @@ object UnlimitedPuzzleGenerator {
         }
     }
 
+    /** Same rules as the daily (backend numbers_game.generate_round): 0-4 distinct big
+     * numbers, and small numbers 1-10 picked independently, so repeats are allowed. */
     fun generateNumbersPuzzle(seed: Long): Pair<Int, List<Int>> {
         val random = Random(seed)
         val target = random.nextInt(900) + 100
-        // Pick 0-4 large numbers, matching the daily mode's distribution range
         val numLarge = random.nextInt(5)
         val selected = LARGE_NUMBERS.shuffled(random).take(numLarge) +
-            SMALL_NUMBERS.shuffled(random).take(6 - numLarge)
+            List(6 - numLarge) { random.nextInt(1, 11) }
         return target to selected.sortedDescending()
+    }
+
+    private fun generateLegacyNumbersPuzzle(seed: Long): Pair<Int, List<Int>> {
+        val random = Random(seed)
+        val target = random.nextInt(900) + 100
+        val numLarge = random.nextInt(5)
+        val selected = LARGE_NUMBERS.shuffled(random).take(numLarge) +
+            LEGACY_SMALL_NUMBERS.shuffled(random).take(6 - numLarge)
+        return target to selected.sortedDescending()
+    }
+
+    /** A puzzle whose target can be made exactly, like the daily's: tries seed offsets
+     * until one is solvable (almost always the first). Used by practice and challenges.
+     * Returns (target, numbers, a solution). Does a search -- call off the main thread
+     * where that matters. */
+    fun generateSolvableNumbersPuzzle(seed: Long, legacy: Boolean = false): Triple<Int, List<Int>, List<NumbersStepDto>> {
+        repeat(20) { attempt ->
+            val s = seed + attempt * 1_000_003L
+            val (target, numbers) = if (legacy) generateLegacyNumbersPuzzle(s) else generateNumbersPuzzle(s)
+            val solution = NumbersSolver.solve(target, numbers)
+            if (solution != null) return Triple(target, numbers, solution)
+        }
+        val (target, numbers) = if (legacy) generateLegacyNumbersPuzzle(seed) else generateNumbersPuzzle(seed)
+        return Triple(target, numbers, emptyList())
     }
 }

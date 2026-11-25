@@ -11,10 +11,12 @@ import com.tomdunkley.dailypuzzles.data.network.dto.CreateChallengeRequestDto
 import com.tomdunkley.dailypuzzles.data.network.dto.PublicUserProfileDto
 import com.tomdunkley.dailypuzzles.data.network.toUserMessage
 import com.tomdunkley.dailypuzzles.data.unlimited.UnlimitedPuzzleGenerator
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import retrofit2.HttpException
 
 sealed interface ChallengeUiState {
@@ -78,7 +80,10 @@ class ChallengeViewModel : ViewModel() {
                         ChallengePuzzleDataDto(board = board)
                     }
                     "numbers" -> {
-                        val (target, numbers) = UnlimitedPuzzleGenerator.generateNumbersPuzzle(seedLong)
+                        val (target, numbers) = withContext(Dispatchers.Default) {
+                            // Solvable, like the daily and practice -- an exact answer always exists.
+                            UnlimitedPuzzleGenerator.generateSolvableNumbersPuzzle(seedLong)
+                        }.let { (t, n, _) -> t to n }
                         ChallengeGameStore.pendingPuzzleData = ChallengeGameStore.PuzzleData.Numbers(numbers, target)
                         ChallengePuzzleDataDto(numbers = numbers, target = target)
                     }

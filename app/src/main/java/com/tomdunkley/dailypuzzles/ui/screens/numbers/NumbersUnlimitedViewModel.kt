@@ -18,8 +18,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
 private const val UNLIMITED_DURATION_SECONDS = 90
-private val BIG_NUMBERS = setOf(25, 50, 75, 100)
-private const val SOLUTION_CAP = 200
 
 private fun unlimitedLegalResult(a: Int, op: String, b: Int): Int? = when (op) {
     "+" -> a + b
@@ -85,7 +83,7 @@ class NumbersUnlimitedViewModel : ViewModel() {
 
     fun setSeed(newCode: String) {
         _seed.value = newCode
-        val (target, numbers, solution) = generateSolvablePuzzle(UnlimitedPuzzleGenerator.seedCodeToLong(newCode))
+        val (target, numbers, solution) = UnlimitedPuzzleGenerator.generateSolvableNumbersPuzzle(UnlimitedPuzzleGenerator.seedCodeToLong(newCode))
         pendingTarget = target
         originalNumbers = numbers
         pendingSolution = solution
@@ -94,79 +92,12 @@ class NumbersUnlimitedViewModel : ViewModel() {
     private fun prepareNewGame() {
         val newCode = UnlimitedPuzzleGenerator.generateSeedCode()
         _seed.value = newCode
-        val (target, numbers, solution) = generateSolvablePuzzle(UnlimitedPuzzleGenerator.seedCodeToLong(newCode))
+        val (target, numbers, solution) = UnlimitedPuzzleGenerator.generateSolvableNumbersPuzzle(UnlimitedPuzzleGenerator.seedCodeToLong(newCode))
         pendingTarget = target
         originalNumbers = numbers
         pendingSolution = solution
         _showIntro.value = true
         _uiState.value = NumbersUiState.Loading
-    }
-
-    /** Generates a puzzle, looping with seed offsets until solvable (almost always first try). */
-    private fun generateSolvablePuzzle(baseSeed: Long): Triple<Int, List<Int>, List<NumbersStepDto>> {
-        repeat(20) { attempt ->
-            val (target, numbers) = UnlimitedPuzzleGenerator.generateNumbersPuzzle(baseSeed + attempt * 1_000_003L)
-            val solution = solveNumbers(target, numbers)
-            if (solution != null) return Triple(target, numbers, solution)
-        }
-        val (target, numbers) = UnlimitedPuzzleGenerator.generateNumbersPuzzle(baseSeed)
-        return Triple(target, numbers, emptyList())
-    }
-
-    /** Collects up to SOLUTION_CAP solutions then returns the most human-like one, or
-     *  null if the target is unreachable. Uses memoization on sorted tile multisets to
-     *  avoid re-exploring equivalent states.
-     */
-    private fun solveNumbers(target: Int, numbers: List<Int>): List<NumbersStepDto>? {
-        if (target in numbers) return emptyList()
-        if (numbers.size < 2) return null
-
-        data class Tile(val value: Int, val steps: List<NumbersStepDto>)
-
-        val solutions = mutableListOf<List<NumbersStepDto>>()
-        val seenStates = mutableSetOf<List<Int>>()
-
-        fun visit(tiles: List<Tile>) {
-            if (solutions.size >= SOLUTION_CAP) return
-            val state = tiles.map { it.value }.sorted()
-            if (!seenStates.add(state)) return
-            for (tile in tiles) {
-                if (tile.value == target && tile.steps.isNotEmpty()) {
-                    solutions.add(tile.steps)
-                    if (solutions.size >= SOLUTION_CAP) return
-                }
-            }
-            if (tiles.size < 2) return
-            for (i in tiles.indices) {
-                for (j in i + 1 until tiles.size) {
-                    if (solutions.size >= SOLUTION_CAP) return
-                    val a = tiles[i]; val b = tiles[j]
-                    val rest = tiles.filterIndexed { k, _ -> k != i && k != j }
-                    val combined = a.steps + b.steps
-                    fun tryOp(left: Int, op: String, right: Int, result: Int) {
-                        if (solutions.size < SOLUTION_CAP)
-                            visit(rest + Tile(result, combined + NumbersStepDto(left, op, right, result)))
-                    }
-                    tryOp(a.value, "+", b.value, a.value + b.value)
-                    if (a.value > b.value) tryOp(a.value, "-", b.value, a.value - b.value)
-                    else if (b.value > a.value) tryOp(b.value, "-", a.value, b.value - a.value)
-                    if (a.value > 1 && b.value > 1) tryOp(a.value, "*", b.value, a.value * b.value)
-                    if (b.value > 1 && a.value % b.value == 0) tryOp(a.value, "/", b.value, a.value / b.value)
-                    if (a.value > 1 && b.value % a.value == 0 && a.value != b.value)
-                        tryOp(b.value, "/", a.value, b.value / a.value)
-                }
-            }
-        }
-
-        visit(numbers.map { Tile(it, emptyList()) })
-        if (solutions.isEmpty()) return null
-
-        return solutions.minWith(compareBy(
-            { it.size },
-            { steps -> -steps.mapIndexed { i, s -> if (s.a in BIG_NUMBERS || s.b in BIG_NUMBERS) steps.size - i else 0 }.sum() },
-            { steps -> steps.maxOfOrNull { it.result } ?: 0 },
-            { steps -> -steps.sumOf { s -> when { s.result % 100 == 0 -> 4; s.result % 50 == 0 -> 3; s.result % 25 == 0 -> 2; s.result % 10 == 0 -> 1; s.result % 5 == 0 -> 0; else -> -1 } } },
-        ))
     }
 
     fun startGame() {
@@ -378,9 +309,15 @@ class NumbersUnlimitedViewModel : ViewModel() {
     val practiceBestResultValue: Int get() = UnlimitedHighScoreStore.numbersBestResultValue
     val practiceBestSteps: List<NumbersStepDto> get() = UnlimitedHighScoreStore.numbersBestSteps
 
+    /** Rebuilds the practice-best puzzle from its seed code. A best saved before small
+     * numbers could repeat was played on the old (deck) generator, so redraw it with that. */
     fun detailForSeed(seed: String): Triple<Int, List<Int>, List<NumbersStepDto>> {
-        val (target, numbers) = UnlimitedPuzzleGenerator.generateNumbersPuzzle(UnlimitedPuzzleGenerator.seedCodeToLong(seed))
-        return Triple(target, numbers, solveNumbers(target, numbers) ?: emptyList())
+        val seedLong = UnlimitedPuzzleGenerator.seedCodeToLong(seed)
+        return if (UnlimitedHighScoreStore.numbersBestGeneratorVersion >= 2) {
+            UnlimitedPuzzleGenerator.generateSolvableNumbersPuzzle(seedLong)
+        } else {
+            UnlimitedPuzzleGenerator.generateSolvableNumbersPuzzle(seedLong, legacy = true)
+        }
     }
 
     override fun onCleared() {

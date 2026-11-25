@@ -19,6 +19,8 @@ object UnlimitedHighScoreStore {
     val numbersBestDistance: Int get() = prefs.getInt("numbers_best_distance", -1)
     val numbersBestTimeSeconds: Int get() = prefs.getInt("numbers_best_time", -1)
     val numbersBestSeed: String get() = prefs.getString("numbers_best_seed", "") ?: ""
+    /** 2 = saved since small numbers could repeat; absent (1) = the older deck generator. */
+    val numbersBestGeneratorVersion: Int get() = prefs.getInt("numbers_best_gen", 1)
     val numbersBestResultValue: Int get() = prefs.getInt("numbers_best_result", -1)
     val numbersBestSteps: List<NumbersStepDto>
         get() {
@@ -76,6 +78,7 @@ object UnlimitedHighScoreStore {
                 .putInt("numbers_best_distance", distance)
                 .putInt("numbers_best_time", timeSeconds)
                 .putString("numbers_best_seed", seed)
+                .putInt("numbers_best_gen", 2)
                 .putInt("numbers_best_result", resultValue)
                 .putString("numbers_best_steps", steps.joinToString("|") { "${it.a}:${it.op}:${it.b}:${it.result}" })
                 .apply()
