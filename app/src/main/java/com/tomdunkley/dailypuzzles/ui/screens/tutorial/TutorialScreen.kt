@@ -44,14 +44,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.tomdunkley.dailypuzzles.data.roots.RootsCell
 import com.tomdunkley.dailypuzzles.ui.components.AvatarIcon
-import com.tomdunkley.dailypuzzles.ui.components.NumbersAccentColor
 import com.tomdunkley.dailypuzzles.ui.components.NumbersIconColor
 import com.tomdunkley.dailypuzzles.ui.components.NumbersSolidColor
-import com.tomdunkley.dailypuzzles.ui.components.RootsAccentColor
 import com.tomdunkley.dailypuzzles.ui.components.RootsIconColor
 import com.tomdunkley.dailypuzzles.ui.components.RootsSolidColor
 import com.tomdunkley.dailypuzzles.ui.components.SectionTopBar
-import com.tomdunkley.dailypuzzles.ui.components.WordsAccentColor
 import com.tomdunkley.dailypuzzles.ui.components.WordsSolidColor
 import com.tomdunkley.dailypuzzles.ui.components.numbersOpSymbol
 import com.tomdunkley.dailypuzzles.ui.screens.roots.RootsGridCanvas
@@ -77,11 +74,6 @@ fun GameTutorialScreen(
     onBack: () -> Unit,
     onDone: () -> Unit,
 ) {
-    val gameAccentColor = when (game) {
-        "boggle" -> WordsAccentColor
-        "numbers" -> NumbersAccentColor
-        else -> RootsAccentColor
-    }
     val gameColor = when (game) {
         "boggle" -> WordsSolidColor
         "numbers" -> NumbersSolidColor
@@ -111,7 +103,8 @@ fun GameTutorialScreen(
             SectionTopBar(
                 title = gameName,
                 onBack = onBack,
-                backgroundColor = gameAccentColor,
+                // Same tint as the game screens' top bars, so it also works in dark mode.
+                backgroundColor = gameColor.copy(alpha = 0.15f),
             )
         },
         contentWindowInsets = WindowInsets(0, 0, 0, 0),

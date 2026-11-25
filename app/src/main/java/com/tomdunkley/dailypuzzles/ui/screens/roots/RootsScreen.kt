@@ -135,7 +135,7 @@ fun RootsLoadingContent() {
 @Composable
 fun RootsErrorContent(message: String, onBack: () -> Unit) {
     Scaffold(
-        topBar = { SectionTopBar(title = "Routes", onBack = onBack, backgroundColor = RootsAccentColor) },
+        topBar = { SectionTopBar(title = "Routes", onBack = onBack, backgroundColor = RootsSolidColor.copy(alpha = 0.15f)) },
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
     ) { padding ->
         Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
@@ -173,7 +173,7 @@ private fun PlayingContent(
                 title = "Routes",
                 subtitle = formatTime(state.elapsedSeconds),
                 onBack = if (!state.isPaused) onPause else onBack,
-                backgroundColor = RootsAccentColor,
+                backgroundColor = RootsSolidColor.copy(alpha = 0.15f),
                 actions = {
                     if (!state.isPaused) {
                         IconButton(onClick = onPause) {
@@ -270,7 +270,7 @@ private fun ResultsContent(
     val context = LocalContext.current
     Scaffold(
         topBar = {
-            SectionTopBar(title = "Routes", onBack = onBack, backgroundColor = RootsAccentColor)
+            SectionTopBar(title = "Routes", onBack = onBack, backgroundColor = RootsSolidColor.copy(alpha = 0.15f))
         },
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
     ) { padding ->

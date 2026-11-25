@@ -52,7 +52,6 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.tomdunkley.dailypuzzles.ui.components.AvatarIcon
 import com.tomdunkley.dailypuzzles.ui.components.BestScorePill
-import com.tomdunkley.dailypuzzles.ui.components.RootsAccentColor
 import com.tomdunkley.dailypuzzles.ui.components.RootsSolidColor
 import com.tomdunkley.dailypuzzles.ui.components.SectionTopBar
 
@@ -148,7 +147,7 @@ private fun StartContent(
                 title = if (challengeOpponentName != null) "Routes" else "Routes: Unlimited",
                 subtitle = if (challengeOpponentName != null) "${challengeSeed ?: ""}  ·  vs $challengeOpponentName" else null,
                 onBack = onBack,
-                backgroundColor = RootsAccentColor,
+                backgroundColor = RootsSolidColor.copy(alpha = 0.15f),
                 actions = {
                     if (challengeOpponentAvatarId != null) {
                         AvatarIcon(
@@ -263,7 +262,7 @@ private fun UnlimitedPlayingContent(
                 title = if (challengeOpponentName != null) "Routes" else "Routes: Unlimited",
                 subtitle = if (challengeOpponentName != null) "${challengeSeed ?: ""}  ·  vs $challengeOpponentName" else formatTime(state.elapsedSeconds),
                 onBack = onBack,
-                backgroundColor = RootsAccentColor,
+                backgroundColor = RootsSolidColor.copy(alpha = 0.15f),
                 actions = {
                     if (challengeOpponentAvatarId != null) {
                         AvatarIcon(
@@ -370,7 +369,7 @@ private fun UnlimitedResultsContent(
                 title = if (challengeOpponentName != null) "Routes" else "Routes: Unlimited",
                 subtitle = if (challengeOpponentName != null) "${challengeSeed ?: ""}  ·  vs $challengeOpponentName" else null,
                 onBack = onBack,
-                backgroundColor = RootsAccentColor,
+                backgroundColor = RootsSolidColor.copy(alpha = 0.15f),
                 actions = {
                     if (challengeOpponentAvatarId != null) {
                         AvatarIcon(
