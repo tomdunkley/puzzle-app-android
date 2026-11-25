@@ -75,6 +75,7 @@ import com.tomdunkley.dailypuzzles.ui.components.SectionTopBar
 import com.tomdunkley.dailypuzzles.ui.components.SignInPrompt
 import com.tomdunkley.dailypuzzles.ui.components.WordsIconColor
 import com.tomdunkley.dailypuzzles.ui.components.WordsSolidColor
+import com.tomdunkley.dailypuzzles.ui.components.isDarkTheme
 import java.time.LocalDate
 import java.time.ZoneOffset
 
@@ -495,19 +496,29 @@ private fun ScopeSwitcher(scope: LeaderboardScope, onScopeChange: (LeaderboardSc
 
 @Composable
 private fun RowScope.ScopeOption(label: String, selected: Boolean, onClick: () -> Unit) {
+    // Light mode: the selected option is solid ink. In dark mode solid "ink" is a bright
+    // cream block, so the selected option is a lighter grey with an outline instead.
+    val dark = isDarkTheme()
+    val selectedBackground = if (dark) MaterialTheme.colorScheme.onSurface.copy(alpha = 0.16f)
+    else MaterialTheme.colorScheme.onSurface
+    val selectedText = if (dark) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.surface
     Box(
         modifier = Modifier
             .weight(1f)
             .heightIn(min = 48.dp)
             .clickable(onClick = onClick)
-            .background(if (selected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.surfaceVariant)
+            .background(if (selected) selectedBackground else MaterialTheme.colorScheme.surfaceVariant)
+            .then(
+                if (selected && dark) Modifier.border(1.dp, MaterialTheme.colorScheme.onSurface)
+                else Modifier,
+            )
             .padding(vertical = 8.dp),
         contentAlignment = Alignment.Center,
     ) {
         Text(
             label,
             style = MaterialTheme.typography.labelLarge,
-            color = if (selected) MaterialTheme.colorScheme.surface else MaterialTheme.colorScheme.onSurface,
+            color = if (selected) selectedText else MaterialTheme.colorScheme.onSurface,
         )
     }
 }
