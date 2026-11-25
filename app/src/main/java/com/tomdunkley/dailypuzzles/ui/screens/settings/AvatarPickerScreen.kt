@@ -243,9 +243,12 @@ fun AvatarPickerScreen(onBack: () -> Unit, viewModel: SettingsViewModel = viewMo
                                 modifier = Modifier
                                     .size(cellSize)
                                     .background(displayColor)
+                                    // A faint outline when unselected so black (dark mode) and
+                                    // white (light mode) swatches don't vanish into the page.
                                     .border(
-                                        width = if (isSelected) 3.dp else 0.dp,
-                                        color = MaterialTheme.colorScheme.onSurface,
+                                        width = if (isSelected) 3.dp else 1.dp,
+                                        color = if (isSelected) MaterialTheme.colorScheme.onSurface
+                                        else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.3f),
                                     )
                                     .clickable(enabled = !state.isSaving) { viewModel.updateAvatarIconColor(id) },
                             ) {
