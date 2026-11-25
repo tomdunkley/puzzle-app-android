@@ -261,7 +261,9 @@ internal fun ScoreDetailBody(
                     Text("VIEW ALL POSSIBLE WORDS")
                 }
             }
-            if (isNumbers && !state.detail.locked && !state.detail.solutionSteps.isNullOrEmpty()) {
+            // Shown whenever there's a solution to show -- including when the target is
+            // one of the starting numbers (empty steps), which the dialog explains.
+            if (isNumbers && !state.detail.locked && state.detail.solutionSteps != null) {
                 OutlinedButton(
                     modifier = Modifier.fillMaxWidth(),
                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.onSurface),
@@ -325,6 +327,7 @@ internal fun ScoreDetailBody(
                 SolutionDialog(
                     steps = state.detail.solutionSteps ?: emptyList(),
                     target = state.detail.target ?: 0,
+                    solutionValue = state.detail.solutionValue ?: state.detail.target ?: 0,
                     onClose = { showSolutionDialog = false },
                 )
             }
@@ -405,7 +408,8 @@ private fun AllWordsDialog(state: AllWordsState, finders: List<WordFinder>, onCl
 }
 
 @Composable
-private fun SolutionDialog(steps: List<NumbersStepDto>, target: Int, onClose: () -> Unit) {
+private fun SolutionDialog(steps: List<NumbersStepDto>, target: Int, solutionValue: Int, onClose: () -> Unit) {
+    val exact = solutionValue == target
     Dialog(onDismissRequest = onClose) {
         Surface(
             modifier = Modifier.fillMaxWidth(),
@@ -417,10 +421,22 @@ private fun SolutionDialog(steps: List<NumbersStepDto>, target: Int, onClose: ()
                 verticalArrangement = Arrangement.spacedBy(12.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                Text("Solution to $target", style = MaterialTheme.typography.titleLarge)
+                Text(
+                    if (exact) "Solution to $target" else "Closest to $target",
+                    style = MaterialTheme.typography.titleLarge,
+                )
+                if (!exact) {
+                    val away = kotlin.math.abs(target - solutionValue)
+                    Text(
+                        "$target can't be made exactly. The closest possible is $solutionValue ($away away).",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center,
+                    )
+                }
                 if (steps.isEmpty()) {
                     Text(
-                        "No solution needed — $target is one of the starting numbers.",
+                        "No working needed — $solutionValue is one of the starting numbers.",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center,

@@ -96,6 +96,8 @@ data class ScoreDetailDto(
     @SerialName("duration_seconds") val durationSeconds: Int? = null,
     val steps: List<NumbersStepDto>? = null,
     @SerialName("solution_steps") val solutionSteps: List<NumbersStepDto>? = null,
+    /** What solutionSteps reach: the target, or the closest possible value if it can't be made. */
+    @SerialName("solution_value") val solutionValue: Int? = null,
     // challenge results only
     val seed: String? = null,
     @SerialName("grid_size") val gridSize: Int? = null,
