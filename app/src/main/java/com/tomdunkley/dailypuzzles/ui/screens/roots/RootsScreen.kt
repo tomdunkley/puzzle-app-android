@@ -65,6 +65,8 @@ import com.tomdunkley.dailypuzzles.ui.components.RootsSolidColor
 import com.tomdunkley.dailypuzzles.ui.components.SectionTopBar
 import com.tomdunkley.dailypuzzles.ui.components.SignInPrompt
 import com.tomdunkley.dailypuzzles.ui.components.TrophyUnlockedBanner
+import com.tomdunkley.dailypuzzles.ui.components.isDarkTheme
+import com.tomdunkley.dailypuzzles.ui.components.successGreen
 import com.tomdunkley.dailypuzzles.ui.share.buildRootsShareText
 import com.tomdunkley.dailypuzzles.ui.share.shareText
 
@@ -396,8 +398,11 @@ fun RootsGridCanvas(
     val gridLineColor = MaterialTheme.colorScheme.outline
     val clueDefaultColor = MaterialTheme.colorScheme.onSurface
     val surfaceColor = MaterialTheme.colorScheme.surface
-    val pathColor = RootsSolidColor
-    val pathBgColor = RootsAccentColor
+    // In dark mode the path, its cells and satisfied clues use lighter/deeper greens:
+    // green 800 on a pale-green cell is unreadable (or glaring) on a near-black grid.
+    val dark = isDarkTheme()
+    val pathColor = if (dark) successGreen() else RootsSolidColor
+    val pathBgColor = if (dark) RootsSolidColor.copy(alpha = 0.35f) else RootsAccentColor
     val textMeasurer = rememberTextMeasurer()
 
     BoxWithConstraints(modifier = modifier) {

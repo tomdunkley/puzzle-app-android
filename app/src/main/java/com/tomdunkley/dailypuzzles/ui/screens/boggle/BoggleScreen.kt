@@ -71,12 +71,12 @@ import com.tomdunkley.dailypuzzles.ui.components.TrophyUnlockedBanner
 import com.tomdunkley.dailypuzzles.ui.components.WordsSolidColor
 import com.tomdunkley.dailypuzzles.ui.components.displayLetter
 import com.tomdunkley.dailypuzzles.ui.components.pointsText
+import com.tomdunkley.dailypuzzles.ui.components.successGreen
 import com.tomdunkley.dailypuzzles.ui.components.wordsText
 import com.tomdunkley.dailypuzzles.ui.share.buildBoggleShareText
 import com.tomdunkley.dailypuzzles.ui.share.shareText
 import kotlinx.coroutines.launch
 
-private val CORRECT_GREEN = Color(0xFF2E7D32)
 
 @Composable
 fun BoggleScreen(
@@ -200,7 +200,7 @@ private fun CurrentWordText(state: BoggleUiState.Playing) {
     val feedback = state.wordFeedback
     val displayWord = feedback?.word ?: state.currentWord
     val borderColor = when (feedback?.type) {
-        WordFeedbackType.CORRECT -> CORRECT_GREEN
+        WordFeedbackType.CORRECT -> successGreen()
         WordFeedbackType.INCORRECT, WordFeedbackType.TOO_SHORT -> MaterialTheme.colorScheme.error
         WordFeedbackType.DUPLICATE -> MaterialTheme.colorScheme.onSurfaceVariant
         null -> MaterialTheme.colorScheme.onSurface

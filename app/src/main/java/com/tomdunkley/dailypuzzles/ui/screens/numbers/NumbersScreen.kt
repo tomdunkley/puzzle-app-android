@@ -70,11 +70,11 @@ import com.tomdunkley.dailypuzzles.ui.components.PillRow
 import com.tomdunkley.dailypuzzles.ui.components.SectionTopBar
 import com.tomdunkley.dailypuzzles.ui.components.TrophyUnlockedBanner
 import com.tomdunkley.dailypuzzles.ui.components.numbersOpSymbol
+import com.tomdunkley.dailypuzzles.ui.components.successGreen
 import com.tomdunkley.dailypuzzles.ui.share.buildNumbersShareText
 import com.tomdunkley.dailypuzzles.ui.share.shareText
 import kotlinx.coroutines.launch
 
-private val CORRECT_GREEN = Color(0xFF2E7D32)
 
 @Composable
 fun NumbersScreen(
@@ -227,7 +227,7 @@ private fun PlayingContent(state: NumbersUiState.Playing, viewModel: NumbersView
                 Text(
                     "You've got it: ${state.bestValue}",
                     style = MaterialTheme.typography.titleMedium,
-                    color = CORRECT_GREEN,
+                    color = successGreen(),
                     fontWeight = FontWeight.Bold,
                 )
             } else {
@@ -512,7 +512,7 @@ private fun ResultsContent(
             Text(
                 "You got it in ${state.durationSeconds}s!",
                 style = MaterialTheme.typography.headlineMedium,
-                color = CORRECT_GREEN,
+                color = successGreen(),
                 fontWeight = FontWeight.Bold,
             )
         } else {

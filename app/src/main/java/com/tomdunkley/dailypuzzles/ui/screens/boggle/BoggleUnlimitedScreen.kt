@@ -80,6 +80,7 @@ import com.tomdunkley.dailypuzzles.ui.components.SectionTopBar
 import com.tomdunkley.dailypuzzles.ui.components.WordsSolidColor
 import com.tomdunkley.dailypuzzles.ui.components.displayLetter
 import com.tomdunkley.dailypuzzles.ui.components.pointsText
+import com.tomdunkley.dailypuzzles.ui.components.successGreen
 import com.tomdunkley.dailypuzzles.ui.components.wordsText
 
 @Composable
@@ -626,7 +627,7 @@ private fun UnlimitedCurrentWordText(state: BoggleUiState.Playing) {
     val feedback = state.wordFeedback
     val displayWord = feedback?.word ?: state.currentWord
     val borderColor = when (feedback?.type) {
-        WordFeedbackType.CORRECT -> androidx.compose.ui.graphics.Color(0xFF2E7D32)
+        WordFeedbackType.CORRECT -> successGreen()
         WordFeedbackType.INCORRECT, WordFeedbackType.TOO_SHORT -> MaterialTheme.colorScheme.error
         WordFeedbackType.DUPLICATE -> MaterialTheme.colorScheme.onSurfaceVariant
         null -> MaterialTheme.colorScheme.onSurface

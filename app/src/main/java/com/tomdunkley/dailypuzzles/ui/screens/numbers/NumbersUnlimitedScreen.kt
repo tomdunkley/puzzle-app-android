@@ -71,8 +71,8 @@ import com.tomdunkley.dailypuzzles.ui.components.FeedbackPill
 import com.tomdunkley.dailypuzzles.ui.components.NumbersSolidColor
 import com.tomdunkley.dailypuzzles.ui.components.SectionTopBar
 import com.tomdunkley.dailypuzzles.ui.components.numbersOpSymbol
+import com.tomdunkley.dailypuzzles.ui.components.successGreen
 
-private val CORRECT_GREEN = Color(0xFF2E7D32)
 
 @Composable
 fun NumbersUnlimitedScreen(
@@ -220,7 +220,7 @@ private fun NumbersHighScoreDetailContent(
             Text(
                 "Got it in ${bestTimeSeconds}s!",
                 style = MaterialTheme.typography.headlineMedium,
-                color = CORRECT_GREEN,
+                color = successGreen(),
                 fontWeight = FontWeight.Bold,
             )
         } else {
@@ -488,7 +488,7 @@ private fun UnlimitedPlayingContent(state: NumbersUiState.Playing, viewModel: Nu
                 Text(
                     "You've got it: ${state.bestValue}",
                     style = MaterialTheme.typography.titleMedium,
-                    color = CORRECT_GREEN,
+                    color = successGreen(),
                     fontWeight = FontWeight.Bold,
                 )
             } else {
@@ -698,7 +698,7 @@ private fun UnlimitedResultsContent(
             Text(
                 "You got it in ${state.durationSeconds}s!",
                 style = MaterialTheme.typography.headlineMedium,
-                color = CORRECT_GREEN,
+                color = successGreen(),
                 fontWeight = FontWeight.Bold,
             )
         } else {
