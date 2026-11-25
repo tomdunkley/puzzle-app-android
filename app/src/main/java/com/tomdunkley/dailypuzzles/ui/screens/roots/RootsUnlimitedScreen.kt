@@ -427,8 +427,8 @@ private fun UnlimitedResultsContent(
             Button(
                 onClick = onNewGame,
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = Color.Black,
-                    contentColor = Color.White,
+                    containerColor = MaterialTheme.colorScheme.onSurface,
+                    contentColor = MaterialTheme.colorScheme.surface,
                 ),
                 modifier = Modifier.fillMaxWidth(),
             ) { Text("NEW GAME") }
