@@ -93,8 +93,8 @@ fun RootsScreen(
 
     LaunchedEffect(Unit) { viewModel.loadTodayPuzzle() }
 
-    val showBottomBar = uiState is RootsUiState.Results
-    LaunchedEffect(showBottomBar) { onShowBottomBarChange(showBottomBar) }
+    // Like Words and Numbers, the bottom bar stays visible while playing.
+    LaunchedEffect(Unit) { onShowBottomBarChange(true) }
 
     Box(Modifier.fillMaxSize()) {
         when (val state = uiState) {

@@ -92,10 +92,9 @@ fun DailyPuzzlesNavHost(mainViewModel: MainViewModel = viewModel()) {
         mainViewModel.clearNavigation()
     }
 
-    // Boggle and Numbers both hide the bottom bar while actively playing (Playing/
-    // Submitting/Loading), but the bar should reappear once either lands on its own
-    // Results/summary state -- NavHost can't see that nested UI state directly, so each
-    // screen reports it back via this callback.
+    // Each game screen reports whether it wants the bottom bar via a callback (NavHost
+    // can't see their nested UI state). Every game currently keeps it visible while
+    // playing; the flags start false so the bar doesn't flash in before a screen loads.
     var boggleShowBottomBar by remember { mutableStateOf(false) }
     var boggleUnlimitedShowBottomBar by remember { mutableStateOf(false) }
     var numbersShowBottomBar by remember { mutableStateOf(false) }
