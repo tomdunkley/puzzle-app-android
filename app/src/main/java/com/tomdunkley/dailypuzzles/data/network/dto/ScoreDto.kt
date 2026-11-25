@@ -45,6 +45,8 @@ data class ScoreSubmissionResultDto(
     @SerialName("streak_freeze_applied") val streakFreezeApplied: Boolean = false,
     @SerialName("streak_freeze_available") val streakFreezeAvailable: Boolean = false,
     @SerialName("plays_until_freeze") val playsUntilFreeze: Int? = null,
+    /** Numbers dailies: the solution, which the puzzle itself only includes once played. */
+    val solution: List<NumbersStepDto>? = null,
 )
 
 @Serializable

@@ -426,7 +426,7 @@ class NumbersViewModel : ViewModel() {
                         numbers = puzzle.numbers ?: emptyList(),
                         resultValue = result.resultValue ?: state.bestValue,
                         steps = result.steps ?: state.bestSteps,
-                        solution = state.solution,
+                        solution = result.solution ?: state.solution,
                         distance = result.distance ?: 0,
                         durationSeconds = elapsed,
                         rankToday = result.rankToday,
