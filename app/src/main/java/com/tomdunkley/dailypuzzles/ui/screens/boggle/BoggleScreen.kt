@@ -281,7 +281,7 @@ private fun PlayingContent(state: BoggleUiState.Playing, viewModel: BoggleViewMo
                             style = MaterialTheme.typography.titleMedium,
                         )
                         Text(
-                            text = "${state.foundWords.size} words",
+                            text = wordsText(state.foundWords.size),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -352,7 +352,7 @@ private fun PausedContent(state: BoggleUiState.Playing, viewModel: BoggleViewMod
         Text("PAUSED", style = MaterialTheme.typography.headlineMedium)
         Text("Score so far: ${state.liveScore}", style = MaterialTheme.typography.titleMedium)
         Text(
-            text = "${state.foundWords.size} words found",
+            text = "${wordsText(state.foundWords.size)} found",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -528,7 +528,7 @@ private fun ResultsContent(
         Text("Score: ${state.score}", style = MaterialTheme.typography.headlineMedium)
         if (state.validWords.isNotEmpty()) {
             Text(
-                "${state.validWords.size} words found",
+                "${wordsText(state.validWords.size)} found",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
