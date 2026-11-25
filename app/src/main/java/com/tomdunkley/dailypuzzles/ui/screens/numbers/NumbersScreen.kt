@@ -66,6 +66,7 @@ import androidx.compose.material.icons.filled.LocalFireDepartment
 import com.tomdunkley.dailypuzzles.ui.components.BestScorePill
 import com.tomdunkley.dailypuzzles.ui.components.FeedbackPill
 import com.tomdunkley.dailypuzzles.ui.components.NumbersSolidColor
+import com.tomdunkley.dailypuzzles.ui.components.PillRow
 import com.tomdunkley.dailypuzzles.ui.components.SectionTopBar
 import com.tomdunkley.dailypuzzles.ui.components.TrophyUnlockedBanner
 import com.tomdunkley.dailypuzzles.ui.components.numbersOpSymbol
@@ -477,7 +478,7 @@ private fun ResultsContent(
             if (state.rankToday > 0) {
                 Text("🌍 Global rank today: ${if (state.rankTodayIsTied) "=" else "#"}${state.rankToday}", style = MaterialTheme.typography.titleMedium)
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            PillRow {
                 BestScorePill(
                     text = "${state.currentStreak} day streak",
                     iconTint = NumbersSolidColor,

@@ -65,11 +65,13 @@ import androidx.compose.material.icons.filled.AcUnit
 import androidx.compose.material.icons.filled.LocalFireDepartment
 import com.tomdunkley.dailypuzzles.ui.components.BestScorePill
 import com.tomdunkley.dailypuzzles.ui.components.FeedbackPill
+import com.tomdunkley.dailypuzzles.ui.components.PillRow
 import com.tomdunkley.dailypuzzles.ui.components.SectionTopBar
 import com.tomdunkley.dailypuzzles.ui.components.TrophyUnlockedBanner
 import com.tomdunkley.dailypuzzles.ui.components.WordsSolidColor
 import com.tomdunkley.dailypuzzles.ui.components.displayLetter
 import com.tomdunkley.dailypuzzles.ui.components.pointsText
+import com.tomdunkley.dailypuzzles.ui.components.wordsText
 import com.tomdunkley.dailypuzzles.ui.share.buildBoggleShareText
 import com.tomdunkley.dailypuzzles.ui.share.shareText
 import kotlinx.coroutines.launch
@@ -495,7 +497,7 @@ private fun ResultsContent(
             if (state.rankToday > 0) {
                 Text("🌍 Global rank today: ${if (state.rankTodayIsTied) "=" else "#"}${state.rankToday}", style = MaterialTheme.typography.titleMedium)
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            PillRow {
                 BestScorePill(
                     text = "${state.currentStreak} day streak",
                     iconTint = WordsSolidColor,
@@ -504,11 +506,9 @@ private fun ResultsContent(
                 if (state.isNewDailyBest) {
                     BestScorePill(text = "New best!", iconTint = WordsSolidColor)
                 } else if (state.dailyBestScore != null) {
-                    val bestText = if (state.dailyBestWordCount != null) {
-                        "${pointsText(state.dailyBestScore)} (words: ${state.dailyBestWordCount})"
-                    } else {
-                        pointsText(state.dailyBestScore)
-                    }
+                    val bestText = state.dailyBestWordCount?.let { words ->
+                        "${pointsText(state.dailyBestScore)} · ${wordsText(words)}"
+                    } ?: pointsText(state.dailyBestScore)
                     BestScorePill(text = bestText, iconTint = WordsSolidColor)
                 }
             }

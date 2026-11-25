@@ -59,6 +59,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.tomdunkley.dailypuzzles.data.roots.RootsCell
 import com.tomdunkley.dailypuzzles.ui.components.BestScorePill
+import com.tomdunkley.dailypuzzles.ui.components.PillRow
 import com.tomdunkley.dailypuzzles.ui.components.RootsAccentColor
 import com.tomdunkley.dailypuzzles.ui.components.RootsSolidColor
 import com.tomdunkley.dailypuzzles.ui.components.SectionTopBar
@@ -288,7 +289,7 @@ private fun ResultsContent(
                         style = MaterialTheme.typography.titleMedium,
                     )
                 }
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                PillRow {
                     if (state.currentStreak > 0) {
                         BestScorePill(
                             text = "${state.currentStreak} day streak",

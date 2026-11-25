@@ -1,7 +1,5 @@
 package com.tomdunkley.dailypuzzles.ui.components
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.material.icons.Icons
@@ -39,7 +37,7 @@ fun ChallengeStreakPills(game: String, winStreak: Int, bestWinStreak: Int) {
     if (winStreak <= 0) return
     val tint = gameSolidColor(game)
     Spacer(Modifier.height(12.dp))
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    PillRow {
         BestScorePill(text = "$winStreak win streak", iconTint = tint, icon = Icons.Filled.LocalFireDepartment)
         BestScorePill(text = "Best: $bestWinStreak", iconTint = tint)
     }
