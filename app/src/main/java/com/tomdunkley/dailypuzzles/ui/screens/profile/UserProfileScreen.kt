@@ -277,7 +277,7 @@ private fun TodayScoreRow(
                         "numbers" -> {
                             val distance = today.distance ?: 0
                             if (distance == 0) {
-                                Text("Got it", style = MaterialTheme.typography.titleMedium)
+                                Text("Exact", style = MaterialTheme.typography.titleMedium)
                                 Text(
                                     " (${today.durationSeconds ?: 0}s)",
                                     style = MaterialTheme.typography.bodySmall,
@@ -302,7 +302,7 @@ private fun TodayScoreRow(
                             )
                         }
                         else -> {
-                            Text("${today.score ?: 0}", style = MaterialTheme.typography.titleMedium)
+                            Text(pointsText(today.score ?: 0), style = MaterialTheme.typography.titleMedium)
                             Text(
                                 " (words: ${today.wordCount ?: 0})",
                                 style = MaterialTheme.typography.bodySmall,
@@ -318,7 +318,9 @@ private fun TodayScoreRow(
         }
         if (best != null) {
             val bestText = when (gameId) {
-                "numbers" -> if ((best.distance ?: 1) == 0) "Best: Exact!" else "Best: ${best.resultValue} (${best.distance} away)"
+                "numbers" -> if ((best.distance ?: 1) == 0) {
+                    best.durationSeconds?.let { "Best: Exact in ${it}s" } ?: "Best: Exact"
+                } else "Best: ${best.resultValue} (${best.distance} away)"
                 "routes" -> {
                     val secs = best.durationSeconds ?: 0
                     val m = secs / 60
