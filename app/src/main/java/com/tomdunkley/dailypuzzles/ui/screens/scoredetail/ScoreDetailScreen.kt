@@ -94,15 +94,17 @@ fun ScoreDetailScreen(
             }
         }
     } ?: ""
-    val topBarTitle = when {
-        loadedDetail?.opponentName != null -> gameLabel
-        loadedDetail != null -> "$gameLabel: $dateOrSeed"
-        else -> ""
+    // The date goes underneath, like a challenge's seed: "Words: 25th November 2026"
+    // on one line wrapped onto two.
+    val topBarTitle = if (loadedDetail != null) gameLabel else ""
+    val topBarSubtitle = when {
+        loadedDetail?.opponentName != null -> {
+            val seedPart = if (dateOrSeed.isNotEmpty()) "$dateOrSeed  ·  " else ""
+            "${seedPart}vs ${loadedDetail.opponentName}"
+        }
+        loadedDetail != null && dateOrSeed.isNotEmpty() -> dateOrSeed
+        else -> null
     }
-    val topBarSubtitle = if (loadedDetail?.opponentName != null) {
-        val seedPart = if (dateOrSeed.isNotEmpty()) "$dateOrSeed  ·  " else ""
-        "${seedPart}vs ${loadedDetail.opponentName}"
-    } else null
     val effectiveGame = gameHint.ifEmpty {
         when {
             puzzleId.startsWith("boggle") -> "boggle"
