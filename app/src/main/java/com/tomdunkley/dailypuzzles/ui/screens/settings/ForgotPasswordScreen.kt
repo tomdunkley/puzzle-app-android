@@ -1,5 +1,6 @@
 package com.tomdunkley.dailypuzzles.ui.screens.settings
 
+import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -29,6 +30,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
@@ -46,6 +48,7 @@ private enum class ForgotPasswordStep { ENTER_EMAIL, ENTER_CODE }
 
 @Composable
 fun ForgotPasswordScreen(onBack: () -> Unit, onResetComplete: () -> Unit) {
+    val context = LocalContext.current
     var step by remember { mutableStateOf(ForgotPasswordStep.ENTER_EMAIL) }
     var email by remember { mutableStateOf("") }
     var code by remember { mutableStateOf("") }
@@ -169,7 +172,10 @@ fun ForgotPasswordScreen(onBack: () -> Unit, onResetComplete: () -> Unit) {
                             errorMessage = null
                             coroutineScope.launch {
                                 AuthRepository.resetPassword(email, code, newPassword)
-                                    .onSuccess { onResetComplete() }
+                                    .onSuccess {
+                                        Toast.makeText(context, "Password reset. Sign in with your new password.", Toast.LENGTH_LONG).show()
+                                        onResetComplete()
+                                    }
                                     .onFailure { errorMessage = it.toUserMessage("Couldn't reset your password") }
                                 isSubmitting = false
                             }
