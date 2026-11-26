@@ -62,6 +62,8 @@ data class ChallengeSummaryGameDto(
     @SerialName("last_challenge_id") val lastChallengeId: String? = null,
     @SerialName("last_result") val lastResult: LastChallengeResultDto? = null,
     @SerialName("expires_at_epoch") val expiresAtEpoch: Long? = null,
+    // True when I started the open challenge but backed out before playing my turn.
+    @SerialName("created_by_me") val createdByMe: Boolean = false,
     @SerialName("updated_at_epoch") val updatedAtEpoch: Long? = null,
 )
 

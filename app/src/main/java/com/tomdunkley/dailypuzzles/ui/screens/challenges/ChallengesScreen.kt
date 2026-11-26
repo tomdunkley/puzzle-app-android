@@ -556,7 +556,11 @@ private fun FriendGameCard(
             "open" -> {
                 val hasData = game.puzzleData != null
                 Text(
-                    if (hasData) "${friend.displayName} has challenged you" else "There is an open challenge",
+                    when {
+                        game.createdByMe -> "You started this challenge"
+                        hasData -> "${friend.displayName} has challenged you"
+                        else -> "There is an open challenge"
+                    },
                     style = MaterialTheme.typography.titleSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center,
@@ -582,7 +586,7 @@ private fun FriendGameCard(
                     onClick = onAction,
                     modifier = Modifier.fillMaxWidth(),
                     colors = BlackButtonColors,
-                ) { Text(actionLabel ?: if (hasData) "RESPOND TO CHALLENGE" else "PLAY") }
+                ) { Text(actionLabel ?: if (hasData && !game.createdByMe) "RESPOND TO CHALLENGE" else "PLAY") }
                 if (game.lastChallengeId != null) {
                     HorizontalDivider(color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f))
                     PreviousChallengeContent(game, onViewChallenge)

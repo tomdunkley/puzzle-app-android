@@ -197,7 +197,11 @@ private fun GameChallengeSection(
         // Challenged / waiting state text
         when (game.status) {
             "open" -> Text(
-                text = if (game.puzzleData != null) "$friendName has challenged you" else "There is an open challenge",
+                text = when {
+                    game.createdByMe -> "You started this challenge"
+                    game.puzzleData != null -> "$friendName has challenged you"
+                    else -> "There is an open challenge"
+                },
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.SemiBold,
                 textAlign = TextAlign.Center,
@@ -250,7 +254,7 @@ private fun GameChallengeSection(
                     containerColor = MaterialTheme.colorScheme.onSurface,
                     contentColor = MaterialTheme.colorScheme.surface,
                 ),
-            ) { Text(if (isResumable) "RESUME" else if (game.puzzleData != null) "RESPOND TO CHALLENGE" else "PLAY") }
+            ) { Text(if (isResumable) "RESUME" else if (game.puzzleData != null && !game.createdByMe) "RESPOND TO CHALLENGE" else "PLAY") }
             "waiting" -> Button(
                 onClick = { onViewMyResult(game.challengeId!!) },
                 modifier = Modifier.fillMaxWidth(),
