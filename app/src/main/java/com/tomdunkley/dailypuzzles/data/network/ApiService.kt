@@ -36,6 +36,7 @@ import com.tomdunkley.dailypuzzles.data.network.dto.CreateChallengeRequestDto
 import com.tomdunkley.dailypuzzles.data.network.dto.DevLoginRequestDto
 import com.tomdunkley.dailypuzzles.data.network.dto.FriendChallengeSummaryResponseDto
 import com.tomdunkley.dailypuzzles.data.network.dto.PendingChallengesResponseDto
+import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.DELETE
 import retrofit2.http.GET
@@ -99,8 +100,10 @@ interface ApiService {
     @PATCH("v1/users/me")
     suspend fun updateMyProfile(@Body body: UpdateProfileRequestDto): UserProfileDto
 
+    // Response<Unit> rather than Unit: older servers answer with an empty 204, which a
+    // plain Unit call throws on even though the account was deleted.
     @DELETE("v1/users/me")
-    suspend fun deleteAccount()
+    suspend fun deleteAccount(): Response<Unit>
 
     @GET("v1/games")
     suspend fun getGames(): List<GameSummaryDto>

@@ -17,6 +17,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import retrofit2.HttpException
 
 sealed interface SettingsUiState {
     data object Loading : SettingsUiState
@@ -229,7 +230,10 @@ class SettingsViewModel : ViewModel() {
         val state = _uiState.value as? SettingsUiState.Loaded ?: return
         _uiState.value = state.copy(isSaving = true, errorMessage = null)
         viewModelScope.launch {
-            runCatching { ApiClient.authenticatedService.deleteAccount() }
+            runCatching {
+                val response = ApiClient.authenticatedService.deleteAccount()
+                if (!response.isSuccessful) throw HttpException(response)
+            }
                 .onSuccess { AuthRepository.signOut() }
                 .onFailure {
                     _uiState.value = state.copy(
