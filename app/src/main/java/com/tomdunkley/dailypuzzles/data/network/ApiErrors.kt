@@ -25,5 +25,9 @@ fun Throwable.toUserMessage(fallback: String = "Something went wrong"): String {
     val httpException = this as? HttpException ?: return message ?: fallback
     val body = httpException.response()?.errorBody()?.string() ?: return fallback
     return runCatching { errorJson.decodeFromString<ErrorDetailDto>(body) }
-        .getOrNull()?.detail ?: fallback
+        .getOrNull()?.detail
+        // Server messages are lower-case ("current password is incorrect"); they're shown
+        // as sentences on their own, so start them with a capital.
+        ?.replaceFirstChar { it.uppercase() }
+        ?: fallback
 }
