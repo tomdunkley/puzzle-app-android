@@ -21,6 +21,15 @@ private val LightColors = lightColorScheme(
     onSurfaceVariant = PrintInkLight,
     outline = PrintRule,
     outlineVariant = PrintRule,
+    // Unset, these fall back to Material's baseline lilac, which AlertDialogs (delete
+    // account, unfriend) and other container surfaces pick up.
+    surfaceBright = PrintNewsprint,
+    surfaceDim = PrintNewsprint,
+    surfaceContainerLowest = PrintNewsprint,
+    surfaceContainerLow = PrintNewsprint,
+    surfaceContainer = PrintNewsprint,
+    surfaceContainerHigh = PrintNewsprint,
+    surfaceContainerHighest = PrintNewsprint,
 )
 
 private val DarkColors = darkColorScheme(
@@ -38,6 +47,13 @@ private val DarkColors = darkColorScheme(
     onSurfaceVariant = PrintGreyLight,
     outline = PrintGrey,
     outlineVariant = PrintGrey,
+    surfaceBright = PrintInkDarkSurface,
+    surfaceDim = PrintInkDarkSurface,
+    surfaceContainerLowest = PrintInkDarkSurface,
+    surfaceContainerLow = PrintInkDarkSurface,
+    surfaceContainer = PrintInkDarkSurface,
+    surfaceContainerHigh = PrintInkDarkSurface,
+    surfaceContainerHighest = PrintInkDarkSurface,
 )
 
 @Composable
