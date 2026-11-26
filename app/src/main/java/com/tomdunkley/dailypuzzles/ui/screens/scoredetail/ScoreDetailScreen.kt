@@ -422,7 +422,7 @@ private fun SolutionDialog(steps: List<NumbersStepDto>, target: Int, solutionVal
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Text(
-                    if (exact) "Solution to $target" else "Closest to $target",
+                    if (exact) "ONE WAY TO $target" else "CLOSEST TO $target",
                     style = MaterialTheme.typography.titleLarge,
                 )
                 if (!exact) {
