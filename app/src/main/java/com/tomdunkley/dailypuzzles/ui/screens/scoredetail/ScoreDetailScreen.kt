@@ -239,7 +239,7 @@ internal fun ScoreDetailBody(
                 },
             ) {
                 when {
-                    isNumbers -> NumbersDetailContent(state.detail)
+                    isNumbers -> NumbersDetailContent(state.detail, isOwnScore = state.isOwnScore)
                     isRoutes -> RoutesDetailContent(state.detail, state.routesPuzzle)
                     else -> BoggleDetailContent(
                         state.detail,
@@ -588,7 +588,7 @@ private fun ColumnScope.BoggleDetailContent(
 }
 
 @Composable
-private fun ColumnScope.NumbersDetailContent(detail: ScoreDetailDto) {
+private fun ColumnScope.NumbersDetailContent(detail: ScoreDetailDto, isOwnScore: Boolean) {
     val distance = detail.distance ?: 0
     Text(
         text = if (distance == 0) {
@@ -615,7 +615,7 @@ private fun ColumnScope.NumbersDetailContent(detail: ScoreDetailDto) {
     val steps = detail.steps ?: emptyList()
     if (steps.isNotEmpty()) {
         Text(
-            "How they got there:",
+            if (isOwnScore) "How you got there:" else "How they got there:",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
