@@ -132,7 +132,12 @@ object ApiClient {
 
         val newTokens = runCatching {
             runBlocking { plainService.refresh(RefreshRequestDto(refreshToken)) }
-        }.getOrNull() ?: return@Authenticator null
+        }.getOrNull() ?: run {
+            // The guest account has gone (expired, or claimed by a sign-in elsewhere):
+            // drop it so the next call mints a fresh guest instead of failing forever.
+            GuestSession.clear()
+            return@Authenticator null
+        }
 
         GuestSession.save(newTokens.accessToken, newTokens.refreshToken)
 
